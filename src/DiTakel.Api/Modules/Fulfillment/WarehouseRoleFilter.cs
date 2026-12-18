@@ -17,12 +17,23 @@ public sealed class WarehouseRoleFilter(ICurrentActor actor, IWarehouseOrders or
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(next);
-        if (actor.Role == "WAREHOUSE")
+        var http = context.HttpContext;
+        var path = http.Request.Path.Value ?? "";
+        var permission = (http.Request.Method, path) switch
+        {
+            ("GET", var route) when route.EndsWith("/queue", StringComparison.Ordinal) => "warehouse.queue.view",
+            ("GET", var route) when route.EndsWith("/shipments", StringComparison.Ordinal) => "warehouse.shipments.view",
+            ("GET", var route) when route.Contains("/orders/", StringComparison.Ordinal) => "warehouse.queue.view",
+            ("POST", var route) when route.EndsWith("/pack", StringComparison.Ordinal) => "warehouse.orders.pack",
+            ("POST", var route) when route.EndsWith("/ship", StringComparison.Ordinal) => "warehouse.orders.ship",
+            ("POST", var route) when route.EndsWith("/deliver", StringComparison.Ordinal) => "warehouse.orders.deliver",
+            _ => null
+        };
+        if (actor.Role == "WAREHOUSE" && permission is not null && http.User.HasClaim("permission", permission))
         {
             await next();
             return;
         }
-        var http = context.HttpContext;
         var id = context.RouteData.Values.TryGetValue("id", out var value) ? value?.ToString() : null;
         await orders.AuditAccessDeniedAsync(new WarehouseActor(actor.UserId, http.TraceIdentifier),
             http.Request.Method + " " + context.ActionDescriptor.AttributeRouteInfo?.Template, id, http.RequestAborted);

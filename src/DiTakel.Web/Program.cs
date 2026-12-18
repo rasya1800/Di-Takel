@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration.AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true);
 builder.WebHost.ConfigureKestrel(options => options.Limits.MaxRequestBodySize = 128 * 1024);
 var simulationEnabled = builder.Configuration.GetValue<bool>("Simulation:Enabled");
 if (simulationEnabled && !builder.Environment.IsDevelopment()) throw new InvalidOperationException("OTP simulation may only be enabled in Development.");

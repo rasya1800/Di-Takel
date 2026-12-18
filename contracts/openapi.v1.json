@@ -3494,6 +3494,56 @@
           }
         }
       }
+    },
+    "/admin/users": {
+      "get": {
+        "operationId": "AdminUsers",
+        "description": "System admin only; masked phone numbers; permission checked against live role grants.",
+        "tags": ["admin"],
+        "x-role": "ADMIN",
+        "security": [{"BffKey": [], "UserBearer": []}],
+        "parameters": [
+          {"name":"q","in":"query","schema":{"type":"string","maxLength":100}},
+          {"name":"page","in":"query","schema":{"type":"integer","minimum":1,"default":1}},
+          {"name":"pageSize","in":"query","schema":{"type":"integer","enum":[10,20,50,100],"default":20}}
+        ],
+        "responses": {"200":{"description":"User page","content":{"application/json":{"schema":{"$ref":"#/components/schemas/AdminUserPage"}}}},"403":{"description":"Permission denied"}}
+      },
+      "post": {
+        "operationId": "AdminCreateUser",
+        "description": "Creates a non-dealer internal user. ADMIN and DEALER provisioning is DBA-only.",
+        "tags": ["admin"], "x-role":"ADMIN", "security":[{"BffKey":[],"UserBearer":[]}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/CreateManagedUser"}}}},
+        "responses":{"201":{"description":"Created","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ManagedUserResult"}}}},"400":{"description":"Invalid input"},"409":{"description":"Duplicate phone"},"403":{"description":"Permission denied"}}
+      }
+    },
+    "/admin/users/{id}": {
+      "put": {
+        "operationId":"AdminUpdateUser", "description":"Updates display name, role, or active state using rowversion; self-change and last-admin lockout are denied.",
+        "tags":["admin"], "x-role":"ADMIN", "security":[{"BffKey":[],"UserBearer":[]}],
+        "parameters":[{"name":"id","in":"path","required":true,"schema":{"type":"integer","format":"int64","minimum":1}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UpdateManagedUser"}}}},
+        "responses":{"200":{"description":"Updated","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ManagedUserResult"}}}},"400":{"description":"Invalid input"},"403":{"description":"Denied"},"409":{"description":"Concurrency or protected admin conflict"}}
+      }
+    },
+    "/admin/roles": {
+      "get": {
+        "operationId":"AdminRoles",
+        "description":"Static system roles, permission catalog, and grants; ADMIN grants are immutable.",
+        "tags":["admin"], "x-role":"ADMIN", "security":[{"BffKey":[],"UserBearer":[]}],
+        "responses": {
+          "200":{"description":"Role access matrix","content":{"application/json":{"schema":{"type":"array","items":{"$ref":"#/components/schemas/AdminRoleAccess"}}}}},
+          "403":{"description":"Permission denied"}
+        }
+      }
+    },
+    "/admin/roles/{roleCode}/permissions": {
+      "put": {
+        "operationId":"AdminUpdateRolePermissions","description":"Replaces permission grants for a non-ADMIN system role; rowversion and audit are required.","tags":["admin"],"x-role":"ADMIN","security":[{"BffKey":[],"UserBearer":[]}],
+        "parameters":[{"name":"roleCode","in":"path","required":true,"schema":{"type":"string","enum":["DEALER","SALES_ADMIN","WAREHOUSE"]}}],
+        "requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/UpdateRoleAccess"}}}},
+        "responses":{"200":{"description":"Updated grants"},"400":{"description":"Invalid grant list or protected role"},"403":{"description":"Permission denied"},"409":{"description":"Concurrency conflict"}}
+      }
     }
   },
   "components": {
@@ -4474,7 +4524,15 @@
           "pageSize",
           "totalCount"
         ]
-      }
+      },
+      "AdminUser": {"type":"object","additionalProperties":false,"properties":{"userId":{"type":"integer","format":"int64"},"displayName":{"type":"string"},"maskedPhone":{"type":"string"},"roleCode":{"type":"string"},"isActive":{"type":"boolean"},"dealerId":{"type":"integer","format":"int64","nullable":true},"version":{"type":"string"}},"required":["userId","displayName","maskedPhone","roleCode","isActive","dealerId","version"]},
+      "AdminUserPage": {"type":"object","additionalProperties":false,"properties":{"total":{"type":"integer"},"page":{"type":"integer"},"pageSize":{"type":"integer"},"items":{"type":"array","items":{"$ref":"#/components/schemas/AdminUser"}}},"required":["total","page","pageSize","items"]},
+      "CreateManagedUser": {"type":"object","additionalProperties":false,"properties":{"phone":{"type":"string","pattern":"^\\+[1-9][0-9]{7,14}$"},"displayName":{"type":"string","maxLength":100},"roleCode":{"type":"string","enum":["SALES_ADMIN","WAREHOUSE"]}},"required":["phone","displayName","roleCode"]},
+      "UpdateManagedUser": {"type":"object","additionalProperties":false,"properties":{"displayName":{"type":"string","maxLength":100},"roleCode":{"type":"string","enum":["SALES_ADMIN","WAREHOUSE","ADMIN"]},"isActive":{"type":"boolean"},"version":{"type":"string"}},"required":["displayName","roleCode","isActive","version"]},
+      "ManagedUserResult": {"type":"object","additionalProperties":false,"properties":{"userId":{"type":"integer","format":"int64"},"displayName":{"type":"string"},"maskedPhone":{"type":"string"},"roleCode":{"type":"string"},"isActive":{"type":"boolean"},"version":{"type":"string"}},"required":["userId","displayName","maskedPhone","roleCode","isActive","version"]},
+      "PermissionEntry": {"type":"object","additionalProperties":false,"properties":{"permissionCode":{"type":"string"},"displayName":{"type":"string"},"moduleCode":{"type":"string"}},"required":["permissionCode","displayName","moduleCode"]},
+      "AdminRoleAccess": {"type":"object","additionalProperties":false,"properties":{"roleCode":{"type":"string"},"displayName":{"type":"string"},"isEditable":{"type":"boolean"},"version":{"type":"string"},"allPermissions":{"type":"array","items":{"$ref":"#/components/schemas/PermissionEntry"}},"grantedPermissionCodes":{"type":"array","items":{"type":"string"}}},"required":["roleCode","displayName","isEditable","version","allPermissions","grantedPermissionCodes"]},
+      "UpdateRoleAccess": {"type":"object","additionalProperties":false,"properties":{"permissionCodes":{"type":"array","items":{"type":"string"},"uniqueItems":true},"version":{"type":"string"}},"required":["permissionCodes","version"]}
     }
   }
 }

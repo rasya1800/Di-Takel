@@ -11,6 +11,9 @@ public sealed class DiTakelDbContext(DbContextOptions<DiTakelDbContext> options)
 {
     public DbSet<Dealer> Dealers => Set<Dealer>();
     public DbSet<User> Users => Set<User>();
+    public DbSet<AppRole> Roles => Set<AppRole>();
+    public DbSet<AccessRight> Permissions => Set<AccessRight>();
+    public DbSet<RolePermissionGrant> RolePermissions => Set<RolePermissionGrant>();
     public DbSet<OtpChallenge> OtpChallenges => Set<OtpChallenge>();
     public DbSet<RateLimitEvent> RateLimitEvents => Set<RateLimitEvent>();
     public DbSet<ApiSession> Sessions => Set<ApiSession>();
@@ -35,9 +38,31 @@ public sealed class DiTakelDbContext(DbContextOptions<DiTakelDbContext> options)
             e.ToTable("Users", "auth"); e.HasKey(x => x.UserId).HasName("PK_auth_Users");
             e.Property(x => x.UserId).ValueGeneratedOnAdd(); e.Property(x => x.Phone).HasMaxLength(16).IsUnicode(false);
             e.Property(x => x.DisplayName).HasMaxLength(100); e.Property(x => x.RoleCode).HasMaxLength(20).IsUnicode(false);
-            e.Property(x => x.CreatedUtc).HasColumnType("datetime2(3)"); e.HasIndex(x => x.Phone).IsUnique().HasDatabaseName("UX_auth_Users_Phone");
+            e.Property(x => x.CreatedUtc).HasColumnType("datetime2(3)"); e.Property(x => x.RowVersion).IsRowVersion(); e.HasIndex(x => x.Phone).IsUnique().HasDatabaseName("UX_auth_Users_Phone");
             e.HasIndex(x => x.DealerId).IsUnique().HasFilter("[DealerId] IS NOT NULL").HasDatabaseName("UX_auth_Users_DealerId");
             e.HasOne(x => x.Dealer).WithMany().HasForeignKey(x => x.DealerId).OnDelete(DeleteBehavior.NoAction);
+        });
+        modelBuilder.Entity<AppRole>(e =>
+        {
+            e.ToTable("Roles", "auth"); e.HasKey(x => x.RoleCode).HasName("PK_auth_Roles");
+            e.Property(x => x.RoleCode).HasMaxLength(20).IsUnicode(false); e.Property(x => x.DisplayName).HasMaxLength(60);
+            e.Property(x => x.UpdatedUtc).HasColumnType("datetime2(3)"); e.Property(x => x.RowVersion).IsRowVersion();
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UpdatedByUserId).OnDelete(DeleteBehavior.NoAction);
+        });
+        modelBuilder.Entity<AccessRight>(e =>
+        {
+            e.ToTable("Permissions", "auth"); e.HasKey(x => x.PermissionCode).HasName("PK_auth_Permissions");
+            e.Property(x => x.PermissionCode).HasMaxLength(80).IsUnicode(false); e.Property(x => x.DisplayName).HasMaxLength(100);
+            e.Property(x => x.ModuleCode).HasMaxLength(30).IsUnicode(false);
+        });
+        modelBuilder.Entity<RolePermissionGrant>(e =>
+        {
+            e.ToTable("RolePermissions", "auth"); e.HasKey(x => new { x.RoleCode, x.PermissionCode }).HasName("PK_auth_RolePermissions");
+            e.Property(x => x.RoleCode).HasMaxLength(20).IsUnicode(false); e.Property(x => x.PermissionCode).HasMaxLength(80).IsUnicode(false);
+            e.Property(x => x.UpdatedUtc).HasColumnType("datetime2(3)"); e.Property(x => x.RowVersion).IsRowVersion();
+            e.HasOne<AppRole>().WithMany().HasForeignKey(x => x.RoleCode).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<AccessRight>().WithMany().HasForeignKey(x => x.PermissionCode).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UpdatedByUserId).OnDelete(DeleteBehavior.NoAction);
         });
         modelBuilder.Entity<OtpChallenge>(e =>
         {
@@ -104,7 +129,7 @@ public sealed class DiTakelDbContext(DbContextOptions<DiTakelDbContext> options)
             e.Property(x => x.HistoryId).ValueGeneratedOnAdd(); e.Property(x => x.FromStatus).HasConversion(v => v == null ? null : ToDatabaseStatus(v.Value), v => v == null ? null : FromDatabaseStatus(v)).HasMaxLength(32).IsUnicode(false);
             e.Property(x => x.ToStatus).HasConversion(v => ToDatabaseStatus(v), v => FromDatabaseStatus(v)).HasMaxLength(32).IsUnicode(false); e.Property(x => x.Note).HasMaxLength(300);
             e.Property(x => x.ChangedUtc).HasColumnType("datetime2(3)"); e.HasIndex(x => new { x.OrderId, x.HistoryId }).HasDatabaseName("IX_sales_OrderHistory_Order_History");
-            e.HasOne<SalesOrder>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.NoAction);
+            e.HasOne<SalesOrder>().WithMany(x => x.History).HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.NoAction);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.ChangedByUserId).OnDelete(DeleteBehavior.NoAction);
         });
         modelBuilder.Entity<Shipment>(e =>

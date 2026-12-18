@@ -26,7 +26,8 @@ public sealed class WebSessionMiddleware(RequestDelegate next)
                 }
                 else
                 {
-                    var claims = new[] { new Claim(ClaimTypes.NameIdentifier, actor.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture)), new Claim(ClaimTypes.Name, actor.DisplayName), new Claim(ClaimTypes.Role, actor.Role) };
+                    var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, actor.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture)), new(ClaimTypes.Name, actor.DisplayName), new(ClaimTypes.Role, actor.Role) };
+                    claims.AddRange(actor.Permissions.Select(permission => new Claim("permission", permission)));
                     context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "DiTakel.ServerTicket"));
                     context.Items["DiTakel.Actor"] = actor;
                 }

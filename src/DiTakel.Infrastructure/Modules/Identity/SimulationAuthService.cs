@@ -104,7 +104,9 @@ public sealed class SimulationAuthService(DiTakelDbContext db, SimulationAuthOpt
                 CreatedUtc = now, LastSeenUtc = now, AbsoluteExpiresUtc = expires });
             await db.SaveChangesAsync(cancellationToken);
             await tx.CommitAsync(cancellationToken);
-            var actor = new Actor(user.UserId, user.DisplayName, user.RoleCode, user.DealerId, user.Dealer?.Address);
+            var permissions = await db.RolePermissions.AsNoTracking().Where(x => x.RoleCode == user.RoleCode && x.IsAllowed)
+                .Select(x => x.PermissionCode).ToListAsync(cancellationToken);
+            var actor = new Actor(user.UserId, user.DisplayName, user.RoleCode, user.DealerId, user.Dealer?.Address, permissions);
             return new AuthSession(accessToken, "Bearer", new DateTimeOffset(expires, TimeSpan.Zero), actor);
         }
 
@@ -120,12 +122,14 @@ public sealed class SimulationAuthService(DiTakelDbContext db, SimulationAuthOpt
         var session = await db.Sessions.AsNoTracking().Where(x => x.SessionKeyHash == hash && x.RevokedUtc == null &&
                 x.LastSeenUtc > now.AddMinutes(-30) && x.AbsoluteExpiresUtc > now && x.User.IsActive &&
                 (x.User.RoleCode != "DEALER" || x.User.Dealer != null && x.User.Dealer.IsActive))
-            .Select(x => new Actor(x.User.UserId, x.User.DisplayName, x.User.RoleCode, x.User.DealerId,
-                x.User.RoleCode == "DEALER" ? x.User.Dealer!.Address : null)).SingleOrDefaultAsync(cancellationToken);
-        if (session is not null)
-            await db.Sessions.Where(x => x.SessionKeyHash == hash && x.RevokedUtc == null)
-                .ExecuteUpdateAsync(update => update.SetProperty(x => x.LastSeenUtc, now), cancellationToken);
-        return session;
+            .Select(x => new { x.User.UserId, x.User.DisplayName, x.User.RoleCode, x.User.DealerId,
+                DealerAddress = x.User.RoleCode == "DEALER" ? x.User.Dealer!.Address : null }).SingleOrDefaultAsync(cancellationToken);
+        if (session is null) return null;
+        var permissions = await db.RolePermissions.AsNoTracking().Where(x => x.RoleCode == session.RoleCode && x.IsAllowed)
+            .Select(x => x.PermissionCode).ToListAsync(cancellationToken);
+        await db.Sessions.Where(x => x.SessionKeyHash == hash && x.RevokedUtc == null)
+            .ExecuteUpdateAsync(update => update.SetProperty(x => x.LastSeenUtc, now), cancellationToken);
+        return new Actor(session.UserId, session.DisplayName, session.RoleCode, session.DealerId, session.DealerAddress, permissions);
     }
 
     public async Task<bool> RevokeAsync(string accessToken, CancellationToken cancellationToken)

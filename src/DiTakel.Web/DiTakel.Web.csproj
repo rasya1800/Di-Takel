@@ -4,9 +4,13 @@
     <ProjectReference Include="..\DiTakel.Contracts\DiTakel.Contracts.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="appsettings.local.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <PropertyGroup>
     <UserSecretsId>DiTakel.Web-F0-Local</UserSecretsId>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>

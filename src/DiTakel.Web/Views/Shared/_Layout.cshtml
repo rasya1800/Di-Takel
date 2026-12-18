@@ -5,9 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - DiTakel</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/role-scene.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var roleName = User.IsInRole("ADMIN") ? "Admin Sistem" : User.IsInRole("SALES_ADMIN") ? "Admin Penjualan" : "Dealer";
+    bool IsCurrent(string controller, string? action = null) => string.Equals(currentController, controller, StringComparison.OrdinalIgnoreCase) && (action is null || string.Equals(currentAction, action, StringComparison.OrdinalIgnoreCase));
+}
     <header class="topbar">
         <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">DiTakel</a>
         <span class="environment">Training lokal</span>
@@ -22,22 +29,25 @@
         @if (User.Identity?.IsAuthenticated == true)
         {
             <aside class="sidebar" aria-label="Navigasi utama">
-                <p class="nav-heading">Menu</p>
-                <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="page">Ringkasan</a>
+                <div class="nav-role-card"><span class="nav-role-mark" aria-hidden="true">@roleName[0]</span><span><small>Ruang kerja</small><strong>@roleName</strong></span></div>
+                <p class="nav-heading">Menu utama</p>
+                <a class="role-nav-link" asp-area="" asp-controller="Home" asp-action="Index" aria-current="@(IsCurrent("Home", "Index") ? "page" : null)"><span class="nav-icon" aria-hidden="true">◫</span><span>Ringkasan</span></a>
                 @if (User.IsInRole("DEALER"))
                 {
-                    <span class="nav-disabled" aria-disabled="true">Katalog <small>Belum tersedia</small></span>
-                    <span class="nav-disabled" aria-disabled="true">Pesanan Saya <small>Belum tersedia</small></span>
+                    <a class="role-nav-link" asp-controller="Operations" asp-action="Catalog" aria-current="@(IsCurrent("Operations", "Catalog") ? "page" : null)"><span class="nav-icon" aria-hidden="true">▦</span><span>Katalog produk</span></a>
+                    <a class="role-nav-link" asp-controller="Operations" asp-action="Orders" aria-current="@(IsCurrent("Operations", "Orders") || IsCurrent("Operations", "DealerOrder") ? "page" : null)"><span class="nav-icon" aria-hidden="true">▤</span><span>Pesanan saya</span></a>
                 }
                 @if (User.IsInRole("SALES_ADMIN"))
                 {
-                    <span class="nav-disabled" aria-disabled="true">Pesanan Masuk <small>Belum tersedia</small></span>
-                    <span class="nav-disabled" aria-disabled="true">Semua Pesanan <small>Belum tersedia</small></span>
+                    <a class="role-nav-link" asp-controller="Operations" asp-action="Inbox" aria-current="@(IsCurrent("Operations", "Inbox") ? "page" : null)"><span class="nav-icon" aria-hidden="true">◷</span><span>Pesanan masuk</span></a>
+                    <a class="role-nav-link" asp-controller="Operations" asp-action="SalesOrders" aria-current="@(IsCurrent("Operations", "SalesOrders") || IsCurrent("Operations", "SalesOrder") ? "page" : null)"><span class="nav-icon" aria-hidden="true">▤</span><span>Kelola pesanan</span></a>
                 }
+                @if (User.IsInRole("ADMIN") && User.HasClaim("permission", "admin.users.view")) { <a class="role-nav-link" href="/admin/users" aria-current="@(IsCurrent("Admin", "Users") ? "page" : null)"><span class="nav-icon" aria-hidden="true">♙</span><span>Pengguna &amp; role</span></a> }
+                @if (User.IsInRole("ADMIN") && User.HasClaim("permission", "admin.rbac.view")) { <a class="role-nav-link" href="/admin/access" aria-current="@(IsCurrent("Admin", "Access") ? "page" : null)"><span class="nav-icon" aria-hidden="true">◇</span><span>Matriks akses</span></a> }
                 @if (User.IsInRole("WAREHOUSE"))
                 {
-                    <a href="/warehouse/queue">Antrean Fulfillment</a>
-                    <a href="/warehouse/shipments">Status Pengiriman</a>
+                    <a class="role-nav-link" href="/warehouse/queue"><span class="nav-icon" aria-hidden="true">▣</span><span>Antrean fulfillment</span></a>
+                    <a class="role-nav-link" href="/warehouse/shipments"><span class="nav-icon" aria-hidden="true">➜</span><span>Status pengiriman</span></a>
                 }
             </aside>
         }
@@ -45,6 +55,7 @@
             @RenderBody()
         </main>
     </div>
-    <footer>DiTakel · Foundation F0 · Sistem latihan lokal</footer>
+    <footer>DiTakel · Sistem latihan lokal</footer>
+    <script src="~/js/role-scene.js" asp-append-version="true" defer></script>
 </body>
 </html>

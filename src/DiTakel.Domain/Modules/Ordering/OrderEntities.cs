@@ -30,6 +30,7 @@ namespace DiTakel.Domain.Modules.Ordering.Entities
         public DateTime UpdatedUtc { get; set; }
         public byte[] RowVersion { get; set; } = [];
         public List<SalesOrderItem> Items { get; set; } = [];
+        public List<OrderHistory> History { get; set; } = [];
     }
 
     public sealed class SalesOrderItem

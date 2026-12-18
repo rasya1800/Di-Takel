@@ -1,6 +1,7 @@
 using DiTakel.Contracts.V1.Common;
 using DiTakel.Contracts.V1.Warehouse;
 using DiTakel.Domain.Modules.Ordering;
+using DashboardContract = DiTakel.Contracts.V1.Common.Dashboard;
 
 namespace DiTakel.Application.Modules.Fulfillment;
 
@@ -29,5 +30,5 @@ public interface IWarehouseOrders
 
     /// <summary>Warehouse part of T09: counts per warehouse status and 10 most recent orders, same scope as the lists.
     /// Served by the shared GET /dashboard for the WAREHOUSE role.</summary>
-    Task<Dashboard> DashboardAsync(CancellationToken ct);
+    Task<DashboardContract> DashboardAsync(CancellationToken ct);
 }

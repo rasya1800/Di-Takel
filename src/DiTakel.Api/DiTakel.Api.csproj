@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <UserSecretsId>DiTakel.Api-F0-Local</UserSecretsId>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
@@ -11,6 +11,14 @@
     <ProjectReference Include="..\DiTakel.Application\DiTakel.Application.csproj" />
     <ProjectReference Include="..\DiTakel.Infrastructure\DiTakel.Infrastructure.csproj" />
     <ProjectReference Include="..\DiTakel.Contracts\DiTakel.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="appsettings.local.json" CopyToOutputDirectory="Never" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="9.0.6" />
   </ItemGroup>
 
 </Project>

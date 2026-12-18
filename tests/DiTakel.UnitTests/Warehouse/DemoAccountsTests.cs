@@ -14,9 +14,9 @@ public sealed class DemoAccountsTests
         Assert.Equal(visible, DemoAccounts.Visible(isDevelopment, simulation));
 
     [Fact]
-    public void TwoFictionalAccountsPerRole()
+    public void FictionalAccountsIncludeTwoPerBusinessRoleAndOneAdminBootstrap()
     {
-        Assert.All(DemoAccounts.All.GroupBy(a => a.Role), g => Assert.Equal(2, g.Count()));
+        Assert.All(DemoAccounts.All.GroupBy(a => a.Role), g => Assert.Equal(g.Key == "Admin Sistem" ? 1 : 2, g.Count()));
         Assert.All(DemoAccounts.All, a => Assert.StartsWith("+1202555010", a.Phone, StringComparison.Ordinal));
     }
 }

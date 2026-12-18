@@ -18,5 +18,6 @@ All tasks TODO. F0 only on initial prompt. IDs preserved for RTM.
 | T11 | F0/F2 | Agung + devs | initial foundation SAST then full scan/triage/fix/rescan | real evidence only |
 | T12 | F2 | Surya + DBA | demo deployment/backup/rollback/release gate | T10,T11 |
 | T13 | F2 | all | final presentation, Git, ZIP | T12 approved |
+| T14 | F1 | Dicky + maintainer + DBA | ADMIN system role, managed users, permission matrix, audited live RBAC | FR-12; SQL 009-010 manually reviewed/applied; self/last-admin and direct-route denial tests |
 
 F1 can implement in parallel against contract fixtures and test seeded orders, but end-to-end integration follows workflow. Never modify shared SQL/status contracts without review. T05a separate from T05. F0 gate docs/10. T11 initial scan only in F0; full application scan later.
