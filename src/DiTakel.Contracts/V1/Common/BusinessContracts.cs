@@ -4,11 +4,11 @@ namespace DiTakel.Contracts.V1.Common;
 
 public sealed record Product(long ProductId, string ProductCode, string ProductName, string Unit, string? Description);
 public sealed record CreateOrder(
-    [property: NonEmptyGuid] Guid ClientRequestId,
-    [property: Required, MinLength(1), MaxLength(20)] IReadOnlyList<CreateOrderItem> Items);
+    [NonEmptyGuid] Guid ClientRequestId,
+    [Required, MinLength(1), MaxLength(20)] IReadOnlyList<CreateOrderItem> Items);
 public sealed record CreateOrderItem(
-    [property: Range(1, long.MaxValue)] long ProductId,
-    [property: Range(1, 999)] int Qty);
+    [Range(1, long.MaxValue)] long ProductId,
+    [Range(1, 999)] int Qty);
 public sealed record OrderCreated(long OrderId, string OrderNo, string Status, int TotalQty, DateTimeOffset CreatedUtc);
 public sealed record OrderSummary(long OrderId, string OrderNo, string Status, int TotalQty, DateTimeOffset CreatedUtc, DateTimeOffset UpdatedUtc, string RowVersion);
 public sealed record OrderItem(long ProductId, string ProductCode, string ProductName, string Unit, int Qty);

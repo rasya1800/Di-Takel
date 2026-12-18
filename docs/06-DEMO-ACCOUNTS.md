@@ -9,6 +9,7 @@ Semua data synthetic dan tidak ditujukan untuk komunikasi nyata. Nomor menggunak
 | Sales Demo B | +12025550104 | SALES_ADMIN | NULL |
 | Gudang Demo A | +12025550105 | WAREHOUSE | NULL |
 | Gudang Demo B | +12025550106 | WAREHOUSE | NULL |
+| Admin Demo | +12025550107 | ADMIN | NULL |
 
 Alamat fiktif: `Blok Simulasi A-01, Kota Latihan` dan `Blok Simulasi B-02, Kota Latihan`. Seed products:
 | Code | Name | Unit | Active |

@@ -13,7 +13,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Ditekel Mesi</title>
     <link rel="stylesheet" href="~/css/warehouse.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/role-scene.css" asp-append-version="true" />
     <script src="~/js/warehouse.js" asp-append-version="true" defer></script>
+    <script src="~/js/role-scene.js" asp-append-version="true" defer></script>
 </head>
 <body>
     <header class="top">
@@ -30,10 +32,11 @@
     </header>
     <div class="wrap">
         <nav class="side" aria-label="Menu">
-            <div class="role">Petugas Gudang</div>
-            <a class="nav" href="/warehouse/dashboard" aria-current="@Current("dash")">Dashboard</a>
-            <a class="nav" href="/warehouse/queue" aria-current="@Current("antrean")">Antrean Fulfillment</a>
-            <a class="nav" href="/warehouse/shipments" aria-current="@Current("kirim")">Status Pengiriman</a>
+            <div class="role-nav-card"><span class="nav-role-mark" aria-hidden="true">G</span><span><small>Ruang kerja</small><strong>Petugas Gudang</strong></span></div>
+            <div class="role">Menu operasional</div>
+            <a class="nav role-nav-link" href="/warehouse/dashboard" aria-current="@Current("dash")"><span class="nav-icon" aria-hidden="true">◫</span><span>Dashboard</span></a>
+            <a class="nav role-nav-link" href="/warehouse/queue" aria-current="@Current("antrean")"><span class="nav-icon" aria-hidden="true">▣</span><span>Antrean fulfillment</span></a>
+            <a class="nav role-nav-link" href="/warehouse/shipments" aria-current="@Current("kirim")"><span class="nav-icon" aria-hidden="true">➜</span><span>Status pengiriman</span></a>
         </nav>
         <main class="main" id="main-content" tabindex="-1">
             @RenderBody()

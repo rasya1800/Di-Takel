@@ -62,5 +62,10 @@ Problem JSON `application/problem+json`, e.g. `{ "title":"Konflik data", "status
 | POST | /warehouse/orders/{id}/pack | WarehousePack |
 | POST | /warehouse/orders/{id}/ship | WarehouseShip |
 | POST | /warehouse/orders/{id}/deliver | WarehouseDeliver |
+| GET | /admin/users | AdminUsersView; masked phone; bounded search/paging |
+| POST | /admin/users | AdminUsersManage; creates only SALES_ADMIN/WAREHOUSE accounts |
+| PUT | /admin/users/{id} | AdminUsersManage; rowversion; no self-change/last-admin lockout |
+| GET | /admin/roles | AdminRbacView; static role catalog + effective grants |
+| PUT | /admin/roles/{roleCode}/permissions | AdminRbacManage; non-ADMIN roles only; rowversion + audit |
 
 MVC forms only explicit fields from body schema excluding server-only bindingToken. All unsafe Web routes antiforgery. Use local CSS/JS; no API bearer or key in HTML. Role check both hosts. API auth endpoints have independent simulation gates. Web protected actions validate current user via AuthMe; safe error handling and no-store. F0 login/logout and shell only; no business mock routes returning success in real runtime.

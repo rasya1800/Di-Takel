@@ -19,6 +19,7 @@ public sealed class User
     public Dealer? Dealer { get; set; }
     public bool IsActive { get; set; }
     public DateTime CreatedUtc { get; set; }
+    public byte[] RowVersion { get; set; } = [];
 }
 
 public sealed class OtpChallenge

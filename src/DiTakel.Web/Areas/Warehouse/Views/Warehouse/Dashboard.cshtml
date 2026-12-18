@@ -1,12 +1,18 @@
 @model DashboardViewModel
 @{ ViewData["Title"] = "Dashboard"; ViewData["Nav"] = "dash"; var ready = Model.Count("READY_FOR_FULFILLMENT"); }
-<div class="head"><div><h1>Dashboard</h1><p>Ringkasan pekerjaan gudang</p></div></div>
-<div class="kpis">
-    <a class="kpi@(ready > 0 ? " hot" : "")" href="/warehouse/queue?status=READY_FOR_FULFILLMENT"><b>@ready</b><span>Siap dikemas</span></a>
-    <a class="kpi" href="/warehouse/queue?status=PACKING"><b>@Model.Count("PACKING")</b><span>Sedang dikemas</span></a>
-    <a class="kpi" href="/warehouse/shipments?status=SHIPPED"><b>@Model.Count("SHIPPED")</b><span>Dalam pengiriman</span></a>
-    <a class="kpi" href="/warehouse/shipments?status=DELIVERED"><b>@(Model.Dashboard.DeliveredToday ?? 0)</b><span>Diterima hari ini</span></a>
-</div>
-<h2>Antrean berikutnya</h2>
+<header class="warehouse-hero">
+    <div class="warehouse-hero-copy"><p class="eyebrow">Ruang kerja gudang <span class="warehouse-live"><i aria-hidden="true"></i> Data operasional</span></p><h1>Dashboard fulfillment</h1><p>Pantau antrean, pengiriman, dan pesanan yang diterima hari ini.</p></div>
+    <a class="btn" href="/warehouse/queue"><span aria-hidden="true">▣</span> Buka antrean</a>
+    <span class="warehouse-hero-shape" aria-hidden="true"></span>
+</header>
+<section class="kpis warehouse-kpis" aria-label="Ringkasan fulfillment">
+    <a class="kpi@(ready > 0 ? " hot" : "")" href="/warehouse/queue?status=READY_FOR_FULFILLMENT"><span class="kpi-icon" aria-hidden="true">▣</span><b>@ready</b><span>Siap dikemas</span><small>Perlu ditindaklanjuti</small></a>
+    <a class="kpi" href="/warehouse/queue?status=PACKING"><span class="kpi-icon" aria-hidden="true">◷</span><b>@Model.Count("PACKING")</b><span>Sedang dikemas</span><small>Dalam proses fulfillment</small></a>
+    <a class="kpi" href="/warehouse/shipments?status=SHIPPED"><span class="kpi-icon" aria-hidden="true">➜</span><b>@Model.Count("SHIPPED")</b><span>Dalam pengiriman</span><small>Belum tercatat diterima</small></a>
+    <a class="kpi" href="/warehouse/shipments?status=DELIVERED"><span class="kpi-icon" aria-hidden="true">✓</span><b>@(Model.Dashboard.DeliveredToday ?? 0)</b><span>Diterima hari ini</span><small>Pengiriman selesai</small></a>
+</section>
+<partial name="_RoleScene" model='"WAREHOUSE"' />
+<section class="warehouse-queue-panel"><div class="queue-panel-heading"><div><p class="eyebrow">Prioritas</p><h2>Antrean berikutnya</h2><p>Pesanan terlama yang sudah dikonfirmasi muncul lebih dahulu.</p></div><a class="btn sec" href="/warehouse/queue">Lihat seluruh antrean <span aria-hidden="true">→</span></a></div>
 @{ var table = (Model.NextInQueue, "Antrean kosong.", "dashboard"); }
 <partial name="_OrderTable" model="table" />
+</section>

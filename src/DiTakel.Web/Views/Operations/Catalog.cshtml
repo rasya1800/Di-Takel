@@ -1,0 +1,16 @@
+@model DiTakel.Contracts.V1.Common.ProductPage
+@{ ViewData["Title"] = "Katalog Produk"; var totalPages = (int)Math.Max(1, (Model.TotalCount + Model.PageSize - 1) / Model.PageSize); }
+<header class="page-heading"><p class="eyebrow">Dealer</p><h1>Katalog Produk</h1><p class="muted">Produk aktif untuk pesanan simulasi.</p></header>
+@if (TempData["Message"] is string message) { <p role="status" class="notice">@message</p> }
+<form method="get" class="filter"><label for="q">Cari nama atau kode produk</label><input id="q" name="q" type="search" maxlength="100" value="@ViewBag.SearchQuery" /><button class="button button-secondary" type="submit">Cari</button>@if (ViewBag.SearchQuery is not null) { <a asp-action="Catalog">Bersihkan</a> }</form>
+<p class="muted">@Model.TotalCount produk · halaman @Model.Page</p>
+<form asp-action="CreateOrder" method="post"><input type="hidden" name="clientRequestId" value="@ViewBag.ClientRequestId" /><div class="table-scroll"><table><thead><tr><th>Kode</th><th>Produk</th><th>Satuan</th><th>Jumlah</th></tr></thead><tbody>
+@foreach (var (item, index) in Model.Items.Select((item, index) => (item, index))) { <tr><td>@item.ProductCode</td><td>@item.ProductName</td><td>@item.Unit</td><td><input type="hidden" name="lines[@index].ProductId" value="@item.ProductId" /><label class="sr-only" for="qty-@item.ProductId">Jumlah @item.ProductName</label><input id="qty-@item.ProductId" name="lines[@index].Qty" type="number" min="0" max="999" value="0" /></td></tr> }
+</tbody></table></div>@if (Model.Items.Count == 0) { <p class="empty-state">Produk tidak ditemukan atau belum tersedia.</p> }<button class="button" type="submit">Buat Pesanan</button></form>
+@if (totalPages > 1)
+{
+    <nav class="pager" aria-label="Halaman katalog"><span class="muted">Halaman @Model.Page dari @totalPages</span>
+        @if (Model.Page > 1) { <a class="button button-secondary" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize" asp-route-q="@ViewBag.SearchQuery">Sebelumnya</a> }
+        @if (Model.Page < totalPages) { <a class="button button-secondary" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize" asp-route-q="@ViewBag.SearchQuery">Berikutnya</a> }
+    </nav>
+}

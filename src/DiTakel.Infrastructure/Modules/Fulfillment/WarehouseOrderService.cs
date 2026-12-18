@@ -1,4 +1,4 @@
-using DiTakel.Application.Modules.Fulfillment;
+﻿using DiTakel.Application.Modules.Fulfillment;
 using DiTakel.Application.Modules.Tracking;
 using DiTakel.Contracts.V1.Common;
 using DiTakel.Contracts.V1.Warehouse;
@@ -10,6 +10,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using DomainShipment = DiTakel.Domain.Modules.Logistics.Shipment;
+using DashboardContract = DiTakel.Contracts.V1.Common.Dashboard;
 
 namespace DiTakel.Infrastructure.Modules.Fulfillment;
 
@@ -94,7 +95,7 @@ public sealed partial class WarehouseOrderService(DiTakelDbContext db, ITracking
             db.Shipments.Add(new DomainShipment { OrderId = order.OrderId, TrackingNo = normalized, Courier = courier, ShippedByUserId = actor.UserId,
                 ShippedUtc = shippedUtc, ShipmentRecordedUtc = now });
             // BR-19: the ship history row carries courier and tracking number (visible in the order timeline).
-            return (null, "trackingNo=" + normalized + ";courier=" + courier, courier + " · resi " + normalized);
+            return (null, "trackingNo=" + normalized + ";courier=" + courier, courier + " Â· resi " + normalized);
         }, ct);
     }
 
@@ -118,7 +119,7 @@ public sealed partial class WarehouseOrderService(DiTakelDbContext db, ITracking
         }, ct);
     }
 
-    public async Task<Dashboard> DashboardAsync(CancellationToken ct)
+    public async Task<DashboardContract> DashboardAsync(CancellationToken ct)
     {
         var counts = await InScope(db.Orders.AsNoTracking()).GroupBy(o => o.Status)
             .Select(g => new { Status = g.Key, Count = g.Count() }).ToListAsync(ct);
@@ -131,7 +132,7 @@ public sealed partial class WarehouseOrderService(DiTakelDbContext db, ITracking
                                     join o in db.Orders.AsNoTracking() on sh.OrderId equals o.OrderId
                                     where o.Status == OrderStatus.Delivered && sh.DeliveredUtc >= fromUtc && sh.DeliveredUtc < toUtc
                                     select sh.ShipmentId).CountAsync(ct);
-        return new Dashboard("WAREHOUSE", statusCounts, recent.Select(o => Summary(o.OrderId, o.OrderNo, o.Status, o.TotalQty, o.CreatedUtc, o.UpdatedUtc, o.RowVersion)).ToList(),
+        return new DashboardContract("WAREHOUSE", statusCounts, recent.Select(o => Summary(o.OrderId, o.OrderNo, o.Status, o.TotalQty, o.CreatedUtc, o.UpdatedUtc, o.RowVersion)).ToList(),
             deliveredToday);
     }
 

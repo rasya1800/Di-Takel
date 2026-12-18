@@ -1,11 +1,14 @@
 # Database Design | SQL Server
-Database usulan `DiTakel_Training`, terpisah dari DB perusahaan. SQL Server 2019+ sebagai baseline usulan, EF Core 10 provider SQL Server. Agent menghasilkan script lengkap di F0 sesuai struktur arsitektur, bukan mengeksekusi DDL otomatis. API satu-satunya runtime DB consumer; Web tidak memiliki connection string. Semua datetime UTC datetime2(3); ID bigint identity kecuali challenge dan idempotency uniqueidentifier. PK/FK/index diberi nama eksplisit. Gunakan schema untuk pemisahan logis, bukan menganggap schema sendiri sebagai access control.
+Database usulan `DiTakel_Training`, terpisah dari DB perusahaan. SQL Server 2019+ sebagai baseline usulan, EF Core 9 provider SQL Server. Agent menghasilkan script lengkap di F0 sesuai struktur arsitektur, bukan mengeksekusi DDL otomatis. API satu-satunya runtime DB consumer; Web tidak memiliki connection string. Semua datetime UTC datetime2(3); ID bigint identity kecuali challenge dan idempotency uniqueidentifier. PK/FK/index diberi nama eksplisit. Gunakan schema untuk pemisahan logis, bukan menganggap schema sendiri sebagai access control.
 
 ## Tables dan constraints
 | Schema.Table | Kolom utama | Constraint / index |
 |---|---|---|
 | auth.Dealers | DealerId PK, Code varchar(20), Name nvarchar(100), Address nvarchar(300), IsActive bit | Unique Code; alamat fiktif |
-| auth.Users | UserId PK, Phone varchar(16), DisplayName nvarchar(100), RoleCode varchar(20), DealerId nullable FK, IsActive bit, CreatedUtc | Unique Phone; CHECK role DEALER/SALES_ADMIN/WAREHOUSE; DealerId wajib hanya DEALER; unique filtered DealerId untuk model satu akun per dealer |
+| auth.Users | UserId PK, Phone varchar(16), DisplayName nvarchar(100), RoleCode varchar(20), DealerId nullable FK, IsActive bit, CreatedUtc, RowVersion | Unique Phone; CHECK/role FK DEALER/SALES_ADMIN/WAREHOUSE/ADMIN; DealerId wajib hanya DEALER; unique filtered DealerId untuk model satu akun per dealer |
+| auth.Roles | RoleCode PK, DisplayName, IsSystem, UpdatedByUserId nullable FK, UpdatedUtc, RowVersion | Empat role sistem; role ADMIN dilindungi dari perubahan matriks di UI |
+| auth.Permissions | PermissionCode PK, DisplayName, ModuleCode | Katalog izin stabil yang diperiksa API pada setiap request |
+| auth.RolePermissions | RoleCode + PermissionCode PK/FK, IsAllowed, UpdatedByUserId FK, UpdatedUtc, RowVersion | Grant per role; perubahan berlaku pada request berikutnya dan selalu diaudit |
 | auth.OtpChallenges | ChallengeId uniqueidentifier PK, Phone varchar(16), UserId nullable FK, BindingHash binary(32), CodeMac binary(32), CreatedUtc, ExpiresUtc, ConsumedUtc nullable, RevokedUtc nullable, Attempts smallint | CHECK attempts 0..5, expiry > created; IX Phone+CreatedUtc, IX ExpiresUtc; dummy UserId null |
 | auth.RateLimitEvents | EventId PK, EventKind varchar(20), ScopeKind varchar(12), ScopeKey binary(32), OccurredUtc | IX EventKind+ScopeKind+ScopeKey+OccurredUtc; event kinds request/verify; use transaction locks per scope; keyed hash for phone/IP |
 | auth.Sessions | SessionKeyHash binary(32) PK, UserId FK, CreatedUtc, LastSeenUtc, AbsoluteExpiresUtc, RevokedUtc nullable | IX UserId, IX AbsoluteExpiresUtc; SHA256 hash opaque API bearer token random 32 byte; Web vault terpisah, bukan DB bearer plaintext |

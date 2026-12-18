@@ -15,3 +15,5 @@ appsettings.*.local.json
 TestResults/
 artifacts/
 coverage/
+
+appsettings.local.json

@@ -1,12 +1,83 @@
-@model Actor
-@{ ViewData["Title"] = "Ringkasan"; }
-<header class="page-heading">
-    <p class="eyebrow">Ruang kerja</p>
-    <h1>Selamat datang, @Model.DisplayName</h1>
-    <p class="muted">Peran aktif: <strong>@Model.Role</strong></p>
+@model DiTakel.Web.Models.HomeDashboardViewModel
+@{
+    ViewData["Title"] = "Ringkasan";
+    var dashboard = Model.Dashboard;
+    var role = Model.Actor.Role;
+    var counts = dashboard?.Counts ?? [];
+    int Count(string status) => counts.FirstOrDefault(x => x.Status == status)?.Count ?? 0;
+    var total = counts.Sum(x => x.Count);
+    var processing = Count("PROCESSING") + Count("READY_FOR_FULFILLMENT") + Count("PACKING");
+    var heading = role switch { "DEALER" => "Selamat datang", "ADMIN" => "Administrasi akses", _ => "Ringkasan pekerjaan" };
+    var actionUrl = role switch { "DEALER" => Url.Action("Catalog", "Operations"), "ADMIN" => "/admin/users", _ => Url.Action("Inbox", "Operations") };
+    var actionText = role switch { "DEALER" => "Buat pesanan", "ADMIN" => "Kelola pengguna", _ => "Buka pesanan masuk" };
+    string StatusLabel(string value) => value switch
+    {
+        "SUBMITTED" => "Menunggu konfirmasi", "PROCESSING" => "Diproses",
+        "READY_FOR_FULFILLMENT" => "Siap gudang", "PACKING" => "Dikemas",
+        "SHIPPED" => "Dikirim", "DELIVERED" => "Selesai", "REJECTED" => "Ditolak",
+        _ => "Status pesanan"
+    };
+}
+<header class="dashboard-hero dashboard-hero-@role.ToLowerInvariant()">
+    <div class="dashboard-hero-copy"><p class="eyebrow">Ruang kerja <span class="role-chip">@Model.Actor.Role</span></p><h1>@heading, @Model.Actor.DisplayName</h1>
+        <p>@(role == "ADMIN" ? "Kelola akun internal dan pastikan setiap role memiliki akses yang sesuai." : role == "DEALER" ? "Pantau pesanan dan mulai pemesanan produk dari satu tempat." : "Pantau pekerjaan dan tindak lanjuti pesanan sesuai antrean.")</p>
+    </div>
+    <a class="button dashboard-primary-action" href="@actionUrl"><span aria-hidden="true">↗</span> @actionText</a>
+    <span class="hero-orbit hero-orbit-one" aria-hidden="true"></span><span class="hero-orbit hero-orbit-two" aria-hidden="true"></span>
 </header>
-<section class="card" aria-labelledby="foundation-title">
-    <h2 id="foundation-title">Foundation F0</h2>
-    <p>Shell navigasi dan autentikasi tersedia. Modul transaksi belum dimulai dan belum menyediakan data operasional.</p>
-    <span class="status-pill">Modul bisnis · Belum tersedia</span>
-</section>
+@if (dashboard is null)
+{
+    <p role="alert" class="notice">Ringkasan belum dapat dimuat. Muat ulang halaman; jika berlanjut, hubungi administrator.</p>
+}
+else
+{
+    <section class="metrics" aria-label="Ringkasan pesanan">
+        @if (role == "DEALER")
+        {
+            <a class="card metric-link" asp-controller="Operations" asp-action="Orders"><span class="metric-icon" aria-hidden="true">▤</span><p class="muted">Total pesanan</p><strong>@total</strong><span class="metric-hint">Semua pesanan Anda</span></a>
+            <a class="card metric-link" asp-controller="Operations" asp-action="Orders"><span class="metric-icon" aria-hidden="true">◷</span><p class="muted">Sedang diproses</p><strong>@processing</strong><span class="metric-hint">Menunggu selesai</span></a>
+            <a class="card metric-link" asp-controller="Operations" asp-action="Orders" asp-route-status="SHIPPED"><span class="metric-icon" aria-hidden="true">➜</span><p class="muted">Dalam pengiriman</p><strong>@Count("SHIPPED")</strong><span class="metric-hint">Lacak status kirim</span></a>
+            <a class="card metric-link" asp-controller="Operations" asp-action="Orders" asp-route-status="DELIVERED"><span class="metric-icon" aria-hidden="true">✓</span><p class="muted">Selesai</p><strong>@Count("DELIVERED")</strong><span class="metric-hint">Pesanan diterima</span></a>
+        }
+        else if (role == "ADMIN")
+        {
+            <div class="card metric-link"><span class="metric-icon" aria-hidden="true">▤</span><p class="muted">Total pesanan</p><strong>@total</strong><span class="metric-hint">Ringkasan seluruh sistem</span></div>
+            <div class="card metric-link"><span class="metric-icon" aria-hidden="true">◷</span><p class="muted">Sedang diproses</p><strong>@processing</strong><span class="metric-hint">Pesanan aktif</span></div>
+            <a class="card metric-link" href="/admin/users"><span class="metric-icon" aria-hidden="true">♙</span><p class="muted">Administrasi</p><strong class="metric-word">Pengguna</strong><span class="metric-hint">Kelola user dan role</span></a>
+            <a class="card metric-link" href="/admin/access"><span class="metric-icon" aria-hidden="true">◇</span><p class="muted">Keamanan akses</p><strong class="metric-word">RBAC</strong><span class="metric-hint">Atur permission tiap role</span></a>
+        }
+        else
+        {
+            <a class="card metric-link" asp-controller="Operations" asp-action="Inbox"><span class="metric-icon" aria-hidden="true">◷</span><p class="muted">Menunggu keputusan</p><strong>@Count("SUBMITTED")</strong><span class="metric-hint">Perlu ditinjau</span></a>
+            <a class="card metric-link" asp-controller="Operations" asp-action="SalesOrders" asp-route-status="PROCESSING"><span class="metric-icon" aria-hidden="true">↻</span><p class="muted">Sedang diproses</p><strong>@Count("PROCESSING")</strong><span class="metric-hint">Pesanan berjalan</span></a>
+            <a class="card metric-link" asp-controller="Operations" asp-action="SalesOrders" asp-route-status="READY_FOR_FULFILLMENT"><span class="metric-icon" aria-hidden="true">▣</span><p class="muted">Siap ke gudang</p><strong>@Count("READY_FOR_FULFILLMENT")</strong><span class="metric-hint">Menunggu fulfillment</span></a>
+            <a class="card metric-link" asp-controller="Operations" asp-action="SalesOrders" asp-route-status="REJECTED"><span class="metric-icon" aria-hidden="true">×</span><p class="muted">Ditolak</p><strong>@Count("REJECTED")</strong><span class="metric-hint">Pesanan ditolak</span></a>
+        }
+    </section>
+    <partial name="_RoleScene" model="role" />
+    @if (role == "ADMIN")
+    {
+        <section class="admin-shortcuts" aria-label="Aksi administrasi"><a href="/admin/users"><span class="shortcut-icon" aria-hidden="true">♙</span><span><strong>Pengguna dan role</strong><small>Tambah atau nonaktifkan akun internal</small></span><span aria-hidden="true">→</span></a><a href="/admin/access"><span class="shortcut-icon" aria-hidden="true">◇</span><span><strong>Matriks akses</strong><small>Tinjau permission untuk setiap role</small></span><span aria-hidden="true">→</span></a></section>
+    }
+    @if (role != "ADMIN")
+    {
+    <section class="card dashboard-recent">
+        <div class="section-heading"><div><p class="eyebrow">Aktivitas</p><h2>Pesanan terbaru</h2></div>@if (role == "DEALER") { <a class="text-link" asp-controller="Operations" asp-action="Orders">Lihat semua <span aria-hidden="true">→</span></a> }</div>
+        @if (dashboard.RecentOrders.Count == 0)
+        {
+            <p class="empty-state">Belum ada pesanan. Mulai dengan memilih produk dari katalog.</p>
+        }
+        else
+        {
+            <div class="table-scroll"><table><thead><tr><th>Nomor Pesanan</th><th>Status</th><th>Total Item</th><th>Tanggal</th><th></th></tr></thead><tbody>
+            @foreach (var order in dashboard.RecentOrders.Take(5))
+            {
+                var localDate = order.CreatedUtc.ToOffset(TimeSpan.FromHours(7));
+                <tr><td><strong>@order.OrderNo</strong></td><td><span class="status-pill">@StatusLabel(order.Status)</span></td><td>@order.TotalQty</td><td>@localDate.ToString("dd MMM yyyy, HH:mm") WIB</td>
+                    <td><a asp-controller="Operations" asp-action="@(role == "DEALER" ? "DealerOrder" : "SalesOrder")" asp-route-id="@order.OrderId">Detail</a></td></tr>
+            }
+            </tbody></table></div>
+        }
+    </section>
+    }
+}

@@ -22,6 +22,7 @@ In scope: login/logout OTP, katalog aktif, order multi-item, dashboard role, daf
 | FR-09 | Semua | Dashboard sesuai role | Angka hanya berasal dari scope otorisasi, link sesuai role |
 | FR-10 | Sistem | Audit dan history | Actor, event, waktu UTC, status lama/baru; tidak ada OTP atau secret |
 | FR-11 | Sistem | Isolasi simulasi | Panel langsung tampil pada browser peminta di local Development opt-in; di luar latihan login simulasi off |
+| FR-12 | Admin Sistem | Pengguna dan RBAC | Admin mengelola pengguna internal dan permission role; API memeriksa izin live; admin tidak dapat mengubah akun sendiri, mengubah permission ADMIN, atau menonaktifkan Admin aktif terakhir |
 
 ## 4. Aturan bisnis
 - Akun memiliki satu role; dua akun Dealer masing-masing terhubung ke dealer fiktif berbeda. DealerId diambil dari identitas server, bukan request.
@@ -29,6 +30,7 @@ In scope: login/logout OTP, katalog aktif, order multi-item, dashboard role, daf
 - Dealer hanya create dan read milik sendiri; tidak mengedit atau membatalkan order yang sudah submit. Admin mengelola pemrosesan. Gudang hanya melihat order setelah handoff dan melakukan fulfillment.
 - Rejection adalah opsi rancangan tambahan: admin dapat menolak SUBMITTED atau PROCESSING dengan alasan 5-300 karakter. REJECTED dan DELIVERED terminal.
 - Status transition hanya via command spesifik, tidak via generic edit. Gunakan rowversion dan transaksi; duplicate submit dicegah oleh client request ID unik per dealer.
+- Role ADMIN khusus administrasi sistem; dapat membuat akun Sales Admin/Gudang, mengganti role user non-Dealer, menonaktifkan akun, dan mengatur grant pada role non-ADMIN. Dealer dan ADMIN diprovisikan DBA; role ADMIN serta grant ADMIN tidak dapat diedit dari UI. Semua mutasi akses diotorisasi API, memakai rowversion, dan menulis audit atomik.
 - Resi simulasi format `SIM-[A-Z0-9]{6,20}`, unik global; wajib saat SHIPPED, immutable setelah itu. Tidak ada link kurir eksternal. Waktu UTC di DB, tampilan WIB.
 
 ## 5. Nonfunctional dan acceptance

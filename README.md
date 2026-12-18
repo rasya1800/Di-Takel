@@ -17,4 +17,4 @@ Blueprint Kelompok 2 Secure SDLC & Secure Coding. Referensi asli: `reference/Bri
 - mockup.html: ilustrasi static, bukan implementasi runtime, bukan referensi security.
 - .github/: template PR dan contoh CODEOWNERS yang perlu diaktifkan setelah identitas GitHub diketahui.
 
-Port usulan Web 7243, API 7244, HTTPS loopback. SQL Server 2019+ dengan EF Core 10. Tidak ada SMS nyata, layanan production, public deploy, atau koneksi ke database perusahaan. GitHub push/creation oleh tim. Nama DiTakel sesuai permintaan. Semua proposal lain harus ditinjau tim.
+Port usulan Web 7243, API 7244, HTTPS loopback. SQL Server 2019+ dengan EF Core 9. Tidak ada SMS nyata, layanan production, public deploy, atau koneksi ke database perusahaan. GitHub push/creation oleh tim. Nama DiTakel sesuai permintaan. Semua proposal lain harus ditinjau tim.

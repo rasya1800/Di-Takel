@@ -1,0 +1,6 @@
+@model DiTakel.Contracts.V1.Common.OrderDetail
+@{ ViewData["Title"] = Model.OrderNo; }
+<h1>@Model.OrderNo</h1><p>Status: <strong>@Model.Status</strong> · Jumlah: @Model.TotalQty</p>
+<h2>Rincian barang</h2><div class="table-scroll"><table><thead><tr><th>Kode</th><th>Produk</th><th>Jumlah</th></tr></thead><tbody>@foreach (var item in Model.Items) { <tr><td>@item.ProductCode</td><td>@item.ProductName</td><td>@item.Qty @item.Unit</td></tr> }</tbody></table></div>
+<h2>Pengiriman</h2>@if (Model.Tracking?.Shipment is { } shipment) { <p>Resi: @shipment.TrackingNo · Dikirim: @shipment.ShippedUtc.ToString("u")</p> } else { <p>Belum dikirim.</p> }
+<h2>Riwayat</h2><ol>@foreach (var item in Model.Tracking?.History ?? []) { <li>@item.ToStatus · @item.ChangedUtc.ToString("u") @if (!string.IsNullOrWhiteSpace(item.Note)) { <span>— @item.Note</span> }</li> }</ol>

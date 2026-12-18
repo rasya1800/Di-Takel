@@ -1,11 +1,19 @@
 using System.Net.Http.Json;
 using DiTakel.Contracts.V1.Auth;
+using DiTakel.Contracts.V1.Admin;
 using DiTakel.Contracts.V1.Common;
 
 namespace DiTakel.Web.Clients;
 
 public sealed class DiTakelApiClient(HttpClient http)
 {
+    public Task<AdminUserPage?> AdminUsersAsync(string bearer, string? q, int page, int pageSize, CancellationToken ct) =>
+        GetAsync<AdminUserPage>(Query("admin/users", ("q", q), ("page", Q(page)), ("pageSize", Q(pageSize))), bearer, ct);
+    public Task<ManagedUserResult?> AdminCreateUserAsync(string bearer, CreateManagedUser body, CancellationToken ct) => PostAsync<CreateManagedUser, ManagedUserResult>("admin/users", body, bearer, ct);
+    public Task<ManagedUserResult?> AdminUpdateUserAsync(string bearer, long id, UpdateManagedUser body, CancellationToken ct) => PutAsync<UpdateManagedUser, ManagedUserResult>($"admin/users/{N(id)}", body, bearer, ct);
+    public Task<IReadOnlyList<AdminRoleAccess>?> AdminRolesAsync(string bearer, CancellationToken ct) => GetAsync<IReadOnlyList<AdminRoleAccess>>("admin/roles", bearer, ct);
+    public Task<bool> AdminUpdateRoleAsync(string bearer, string roleCode, UpdateRoleAccess body, CancellationToken ct) =>
+        SendSuccessAsync(HttpMethod.Put, $"admin/roles/{Uri.EscapeDataString(roleCode)}/permissions", bearer, body, ct);
     public Task<OtpResponse?> RequestOtpAsync(OtpRequest request, CancellationToken ct) =>
         ReadAsync<OtpResponse>(http.PostAsJsonAsync("auth/otp/request", request, ct), ct);
     public Task<AuthSession?> VerifyOtpAsync(OtpVerify request, CancellationToken ct) =>
@@ -49,6 +57,13 @@ public sealed class DiTakelApiClient(HttpClient http)
     private Task<T?> GetAsync<T>(string path, string bearer, CancellationToken ct) => ReadAsync<T>(SendAsync(HttpMethod.Get, path, bearer, null, ct), ct);
     private Task<TResponse?> PostAsync<TRequest, TResponse>(string path, TRequest body, string bearer, CancellationToken ct) =>
         ReadAsync<TResponse>(SendAsync(HttpMethod.Post, path, bearer, body, ct), ct);
+    private Task<TResponse?> PutAsync<TRequest, TResponse>(string path, TRequest body, string bearer, CancellationToken ct) =>
+        ReadAsync<TResponse>(SendAsync(HttpMethod.Put, path, bearer, body, ct), ct);
+    private async Task<bool> SendSuccessAsync(HttpMethod method, string path, string bearer, object body, CancellationToken ct)
+    {
+        using var response = await SendAsync(method, path, bearer, body, ct);
+        return response.IsSuccessStatusCode;
+    }
     private static string N(long value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     private static string Q(int value) => value.ToString(System.Globalization.CultureInfo.InvariantCulture);
     private static string Query(string path, params (string Name, string? Value)[] values) =>

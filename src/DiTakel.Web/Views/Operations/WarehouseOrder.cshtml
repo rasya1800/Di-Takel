@@ -1,0 +1,7 @@
+@model DiTakel.Contracts.V1.Common.OrderDetail
+@{ ViewData["Title"] = Model.OrderNo; }
+<partial name="OrderDetail" model="Model" />
+@if (TempData["Message"] is string message) { <p role="status" class="notice">@message</p> }
+@if (Model.Status == "READY_FOR_FULFILLMENT") { <form asp-action="Pack" asp-route-id="@Model.OrderId" method="post"><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="button" type="submit">Mulai Packing</button></form> }
+@if (Model.Status == "PACKING") { <form asp-action="Ship" asp-route-id="@Model.OrderId" method="post"><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><label for="trackingNo">Nomor resi simulasi</label><input id="trackingNo" name="trackingNo" pattern="SIM-[A-Z0-9]{6,20}" minlength="10" maxlength="24" required /><button class="button" type="submit">Kirim</button></form> }
+@if (Model.Status == "SHIPPED") { <form asp-action="Deliver" asp-route-id="@Model.OrderId" method="post"><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="button" type="submit">Tandai Diterima</button></form> }

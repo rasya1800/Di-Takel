@@ -17,6 +17,7 @@ public sealed class OpaqueBearerHandler(IOptionsMonitor<AuthenticationSchemeOpti
         var actor = await auth.GetActorAsync(header[7..], Context.RequestAborted);
         if (actor is null) return AuthenticateResult.Fail("Invalid session.");
         var claims = new List<Claim> { new(ClaimTypes.NameIdentifier, actor.UserId.ToString(System.Globalization.CultureInfo.InvariantCulture)), new(ClaimTypes.Name, actor.DisplayName), new(ClaimTypes.Role, actor.Role) };
+        claims.AddRange(actor.Permissions.Select(permission => new Claim("permission", permission)));
         if (actor.DealerId is long dealerId) claims.Add(new Claim("dealer_id", dealerId.ToString(System.Globalization.CultureInfo.InvariantCulture)));
         return AuthenticateResult.Success(new AuthenticationTicket(new ClaimsPrincipal(new ClaimsIdentity(claims, Scheme.Name)), Scheme.Name));
     }

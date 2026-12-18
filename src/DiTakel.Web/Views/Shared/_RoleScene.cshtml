@@ -1,0 +1,23 @@
+@model string
+@{
+    var role = Model.ToUpperInvariant();
+    var (title, summary, flow) = role switch
+    {
+        "DEALER" => ("Dealer Commerce Hub", "Klik tahapan atau label yang disorot untuk membuka fiturnya.", new[] { ("Pilih produk", "Lihat katalog dan stok.", "/ops/catalog"), ("Susun pesanan", "Atur jumlah serta alamat.", "/ops/orders"), ("Kirim order", "Pesanan diteruskan ke penjualan.", "/ops/orders"), ("Lacak pesanan", "Pantau status dan pengiriman.", "/ops/orders") }),
+        "SALES_ADMIN" => ("Sales Operations Center", "Klik tahapan atau label yang disorot untuk membuka fiturnya.", new[] { ("Pesanan masuk", "Tinjau pesanan yang menunggu.", "/ops/sales/inbox"), ("Validasi", "Periksa stok dan rincian order.", "/ops/sales/orders"), ("Konfirmasi", "Proses atau tolak dengan alasan.", "/ops/sales/orders"), ("Serah-terima", "Kirim pesanan siap ke gudang.", "/ops/sales/orders") }),
+        "WAREHOUSE" => ("Fulfillment & Dispatch", "Klik tahapan atau label yang disorot untuk membuka fiturnya.", new[] { ("Antrean gudang", "Ambil pesanan terlama.", "/warehouse/queue"), ("Pengemasan", "Siapkan barang untuk dikirim.", "/warehouse/queue"), ("Dispatch", "Catat kurir serta nomor resi.", "/warehouse/shipments"), ("Penerimaan", "Catat waktu dan penerima.", "/warehouse/shipments") }),
+        _ => ("Access Control Center", "Klik tahapan atau label yang disorot untuk membuka fitur administrasi.", new[] { ("Pengguna", "Kelola akun internal.", "/admin/users"), ("Role", "Atur role pengguna.", "/admin/access"), ("Hak akses", "Tinjau permission per role.", "/admin/access"), ("Matriks akses", "Kelola akses sistem.", "/admin/access") })
+    };
+}
+<section class="role-scene-panel" data-role="@role.ToLowerInvariant()" aria-labelledby="role-scene-title">
+    <header class="role-scene-heading"><div><p class="eyebrow">DiTakel operations studio</p><h2 id="role-scene-title">@title</h2><p>@summary</p></div><span class="scene-live"><i aria-hidden="true"></i><span data-scene-status>Animasi aktif</span></span></header>
+    <div class="role-scene-workarea">
+        <div class="role-scene-visual">
+            <div class="role-scene-viewport"><canvas data-role-scene-canvas data-role="@role.ToLowerInvariant()" role="img" tabindex="0" aria-keyshortcuts="ArrowLeft ArrowRight Home + -" aria-label="Visualisasi isometrik 3D: @summary Klik label yang disorot untuk membuka fitur." aria-describedby="role-scene-instructions"></canvas><div class="role-scene-hud" aria-hidden="true"><strong>DI-01 / DIGITAL SCENE</strong><small>ISOMETRIC 3D · SIMULASI ALUR</small></div><span class="role-scene-index" data-scene-index aria-hidden="true">01 / 04</span></div>
+            <footer class="role-scene-controls"><p id="role-scene-instructions">Klik label yang disorot atau tahapan di samping untuk membuka fitur. Seret untuk memutar. Keyboard: panah kiri/kanan, +/−, Home untuk reset.</p><div class="scene-control-buttons"><button type="button" data-scene-zoom-out aria-label="Perkecil visualisasi">−</button><button type="button" data-scene-zoom-in aria-label="Perbesar visualisasi">+</button><button type="button" data-scene-toggle aria-pressed="true">Jeda animasi</button><button type="button" data-scene-reset>Reset</button></div></footer>
+        </div>
+        <aside class="role-scene-flow" aria-label="Tahapan proses @title"><div><p class="eyebrow">Activity sequence</p><h3>Alur kerja</h3></div><ol>
+            @for (var i = 0; i < flow.Length; i++) { <li data-scene-step="@i" data-current="@(i == 0 ? "true" : "false")"><a class="scene-step-link" href="@flow[i].Item3"><span class="scene-step-number">0@(i + 1)</span><span class="scene-step-copy"><strong>@flow[i].Item1</strong><small>@flow[i].Item2</small></span><span class="scene-step-action" aria-hidden="true">Buka →</span></a></li> }
+        </ol><progress class="role-scene-progress" data-scene-progress max="4" value="1" aria-label="Progres tahapan simulasi"></progress><p class="role-scene-disclaimer">Klik tahapan atau label 3D yang disorot untuk membuka halaman fitur. Visualisasi tidak mengubah transaksi.</p></aside>
+    </div>
+</section>

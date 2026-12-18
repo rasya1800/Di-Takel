@@ -1,0 +1,63 @@
+@model DiTakel.Contracts.V1.Common.OrderPage
+@{
+    var title = (string?)ViewBag.ListTitle ?? "Daftar Pesanan";
+    ViewData["Title"] = title;
+    var q = (string?)ViewBag.SearchQuery;
+    var status = (string?)ViewBag.StatusFilter;
+    var from = (string?)ViewBag.FromDate;
+    var to = (string?)ViewBag.ToDate;
+    var isWarehouse = User.IsInRole("WAREHOUSE");
+    var showDates = !isWarehouse && (User.IsInRole("DEALER") || title == "Kelola Pesanan");
+    var statuses = isWarehouse
+        ? new[] { ("SHIPPED", "Dikirim"), ("DELIVERED", "Selesai") }
+        : new[] { ("SUBMITTED", "Menunggu konfirmasi"), ("PROCESSING", "Diproses"), ("READY_FOR_FULFILLMENT", "Siap gudang"), ("PACKING", "Dikemas"), ("SHIPPED", "Dikirim"), ("DELIVERED", "Selesai"), ("REJECTED", "Ditolak") };
+    var totalPages = (int)Math.Max(1, (Model.TotalCount + Model.PageSize - 1) / Model.PageSize);
+    string StatusLabel(string value) => value switch
+    {
+        "SUBMITTED" => "Menunggu konfirmasi", "PROCESSING" => "Diproses", "READY_FOR_FULFILLMENT" => "Siap gudang",
+        "PACKING" => "Dikemas", "SHIPPED" => "Dikirim", "DELIVERED" => "Selesai", "REJECTED" => "Ditolak", _ => "Status pesanan"
+    };
+}
+<header class="page-heading"><p class="eyebrow">Ruang kerja</p><h1>@title</h1><p class="muted">@Model.TotalCount pesanan ditemukan</p></header>
+@if (TempData["Message"] is string message) { <p role="status" class="notice">@message</p> }
+<form method="get" class="filter" aria-label="Filter pesanan">
+    <div><label for="q">Cari nomor pesanan</label><input id="q" name="q" type="search" maxlength="100" value="@q" /></div>
+    @if (!title.Contains("Antrean", StringComparison.OrdinalIgnoreCase))
+    {
+        <div><label for="status">Status</label><select id="status" name="status"><option value="">Semua status</option>@foreach (var option in statuses) { <option value="@option.Item1" selected="@(status == option.Item1)">@option.Item2</option> }</select></div>
+    }
+    @if (showDates)
+    {
+        <div><label for="from">Dari tanggal</label><input id="from" name="from" type="date" value="@from" /></div>
+        <div><label for="to">Sampai tanggal</label><input id="to" name="to" type="date" value="@to" /></div>
+    }
+    <div><label for="pageSize">Baris per halaman</label><select id="pageSize" name="pageSize">@foreach (var size in new[] { 10, 20, 50, 100 }) { <option value="@size" selected="@(Model.PageSize == size)">@size</option> }</select></div>
+    <button class="button button-secondary" type="submit">Terapkan</button>
+    @if (q is not null || status is not null || from is not null || to is not null) { <a asp-action="@(title == "Pesanan Saya" ? "Orders" : title == "Pesanan Masuk" ? "Inbox" : title == "Antrean Fulfillment" ? "Queue" : title == "Status Pengiriman" ? "Shipments" : "SalesOrders")">Reset</a> }
+</form>
+@if (Model.Items.Count == 0)
+{
+    <p class="empty-state">Tidak ada pesanan yang sesuai dengan filter ini.</p>
+}
+else
+{
+    <div class="table-scroll"><table><thead><tr><th>Nomor</th><th>Status</th><th>Jumlah</th><th>Dibuat (WIB)</th><th>Aksi</th></tr></thead><tbody>
+    @foreach (var item in Model.Items)
+    {
+        var localDate = item.CreatedUtc.ToOffset(TimeSpan.FromHours(7));
+        <tr><td><strong>@item.OrderNo</strong></td><td><span class="status-pill">@StatusLabel(item.Status)</span></td><td>@item.TotalQty</td><td>@localDate.ToString("dd MMM yyyy, HH:mm")</td><td>
+            @if (User.IsInRole("DEALER")) { <a asp-action="DealerOrder" asp-route-id="@item.OrderId">Detail</a> }
+            else if (User.IsInRole("SALES_ADMIN")) { <a asp-action="SalesOrder" asp-route-id="@item.OrderId">Detail</a> }
+            else { <a asp-action="WarehouseOrder" asp-route-id="@item.OrderId">Detail</a> }
+        </td></tr>
+    }
+    </tbody></table></div>
+    @if (totalPages > 1)
+    {
+        <nav class="pager" aria-label="Navigasi halaman pesanan">
+            <span class="muted">Halaman @Model.Page dari @totalPages</span>
+            @if (Model.Page > 1) { <a class="button button-secondary" asp-route-page="@(Model.Page - 1)" asp-route-pageSize="@Model.PageSize" asp-route-q="@q" asp-route-status="@status" asp-route-from="@from" asp-route-to="@to">Sebelumnya</a> }
+            @if (Model.Page < totalPages) { <a class="button button-secondary" asp-route-page="@(Model.Page + 1)" asp-route-pageSize="@Model.PageSize" asp-route-q="@q" asp-route-status="@status" asp-route-from="@from" asp-route-to="@to">Berikutnya</a> }
+        </nav>
+    }
+}

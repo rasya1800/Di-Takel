@@ -13,12 +13,14 @@ public sealed class OpenApiContractTests
         var operationIds = root.GetProperty("paths").EnumerateObject()
             .SelectMany(path => path.Value.EnumerateObject().Select(method => method.Value.GetProperty("operationId").GetString()))
             .ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(22, operationIds.Count);
+        Assert.Equal(27, operationIds.Count);
         Assert.Contains("AuthRequest", operationIds);
         Assert.Contains("AuthVerify", operationIds);
         Assert.Contains("DealerCreateOrder", operationIds);
         Assert.Contains("SalesReject", operationIds);
         Assert.Contains("WarehouseShip", operationIds);
+        Assert.Contains("AdminUsers", operationIds);
+        Assert.Contains("AdminUpdateRolePermissions", operationIds);
     }
 
     [Fact]

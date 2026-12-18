@@ -1,4 +1,5 @@
 using DiTakel.Application.Modules.Fulfillment;
+using DiTakel.Application.Modules.Dashboard;
 using DiTakel.Application.Modules.Identity;
 using DiTakel.Contracts.V1.Common;
 using Microsoft.AspNetCore.Authorization;
@@ -7,21 +8,19 @@ using Microsoft.AspNetCore.Mvc;
 namespace DiTakel.Api.Modules.Dashboard;
 
 /// <summary>
-/// GET /api/v1/dashboard (operation Dashboard, all roles). Only the WAREHOUSE part (T09, Farrel) is implemented.
-/// Dealer and Sales parts belong to Andry and Dicky; until they add theirs, those roles get an explicit 501
-/// (allowed by docs/05 for authorized placeholders). Shared endpoint: needs team review.
+/// GET /api/v1/dashboard (operation Dashboard, all roles). All results use the verified actor's role scope.
 /// </summary>
 [ApiController]
 [Route("api/v1/dashboard")]
-[Authorize]
+[Authorize(Policy = "DashboardView")]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class DashboardController(IWarehouseOrders warehouse, ICurrentActor actor) : ControllerBase
+public sealed class DashboardController(IWarehouseOrders warehouse, IDashboardReader dashboard, ICurrentActor actor) : ControllerBase
 {
     [HttpGet("")]
     public async Task<IActionResult> Get(CancellationToken ct) => actor.Role switch
     {
         "WAREHOUSE" => Ok(await warehouse.DashboardAsync(ct)),
-        _ => StatusCode(StatusCodes.Status501NotImplemented,
-            new Problem("about:blank", "Belum tersedia", 501, "NOT_IMPLEMENTED", HttpContext.TraceIdentifier))
+        "DEALER" or "SALES_ADMIN" or "ADMIN" => Ok(await dashboard.ReadAsync(actor.Role, actor.DealerId, ct)),
+        _ => Forbid()
     };
 }

@@ -1,0 +1,85 @@
+@model DiTakel.Web.Areas.Admin.Models.AdminUsersPageModel
+@{
+    ViewData["Title"] = "Pengguna & Role";
+    var pageCount = Math.Max(1, (int)Math.Ceiling(Model.Page.Total / (double)Model.Page.PageSize));
+    var activeOnPage = Model.Users.Count(x => x.IsActive);
+}
+<header class="admin-hero">
+    <div class="admin-hero-mark" aria-hidden="true">♙</div>
+    <div class="admin-hero-copy"><p class="eyebrow">Pusat administrasi</p><h1>Pengguna &amp; role</h1><p>Kelola akun internal dan atur role sesuai tanggung jawabnya.</p></div>
+    <div class="admin-hero-stat"><strong>@Model.Page.Total</strong><span>pengguna terdaftar</span></div>
+</header>
+<nav class="admin-tabs" aria-label="Menu administrasi">
+    <a class="is-active" href="/admin/users" aria-current="page"><span aria-hidden="true">♙</span> Pengguna</a>
+    <a href="/admin/access"><span aria-hidden="true">◇</span> Hak akses</a>
+</nav>
+@if (Model.Message is not null) { <p class="notice admin-notice" role="status"><span aria-hidden="true">✓</span> @Model.Message</p> }
+
+<section class="admin-summary" aria-label="Ringkasan pengguna">
+    <div class="admin-summary-item"><span class="summary-mark mark-pink" aria-hidden="true">◎</span><div><strong>@Model.Page.Total</strong><span>Jumlah akun</span></div></div>
+    <div class="admin-summary-item"><span class="summary-mark mark-teal" aria-hidden="true">✓</span><div><strong>@activeOnPage</strong><span>Aktif di halaman ini</span></div></div>
+    <div class="admin-summary-item"><span class="summary-mark mark-gold" aria-hidden="true">◈</span><div><strong>@Model.Page.Page / @pageCount</strong><span>Halaman saat ini</span></div></div>
+</section>
+
+<section class="admin-panel admin-create-panel">
+    <div class="admin-section-heading"><div><p class="eyebrow">Onboarding</p><h2>Tambah pengguna internal</h2><p>Buat akun Admin Penjualan atau Petugas Gudang.</p></div><span class="section-badge">DBA mengelola Dealer &amp; Admin Sistem</span></div>
+    <form asp-action="CreateUser" method="post" class="admin-create-form">
+        <div class="admin-field"><label asp-for="NewUser.DisplayName">Nama tampilan</label><input asp-for="NewUser.DisplayName" placeholder="Contoh: Rina Pratama" autocomplete="off" /><span asp-validation-for="NewUser.DisplayName" class="field-validation"></span></div>
+        <div class="admin-field"><label asp-for="NewUser.Phone">Nomor HP <span class="field-hint">Format E.164</span></label><input asp-for="NewUser.Phone" inputmode="tel" placeholder="+6281234567890" autocomplete="off" /><span asp-validation-for="NewUser.Phone" class="field-validation"></span></div>
+        <div class="admin-field"><label asp-for="NewUser.RoleCode">Role awal</label><select asp-for="NewUser.RoleCode"><option value="SALES_ADMIN">Admin Penjualan</option><option value="WAREHOUSE">Petugas Gudang</option></select></div>
+        <button class="button admin-submit" type="submit"><span aria-hidden="true">＋</span> Tambah pengguna</button>
+    </form>
+</section>
+
+<section class="admin-panel admin-user-panel">
+    <div class="admin-section-heading admin-list-heading"><div><p class="eyebrow">Direktori</p><h2>Daftar pengguna</h2><p>Nomor HP dimasking. Perubahan role dan status langsung dicatat pada audit.</p></div></div>
+    <form method="get" asp-action="Users" class="admin-search-form">
+        <label for="q">Cari nama atau 4 digit akhir nomor HP</label>
+        <div class="admin-search-controls"><input id="q" name="q" value="@Model.Query" placeholder="Ketik nama atau nomor…" /><button class="button button-secondary" type="submit"><span aria-hidden="true">⌕</span> Cari</button>@if (!string.IsNullOrWhiteSpace(Model.Query)) { <a class="text-link" href="/admin/users">Hapus pencarian</a> }</div>
+    </form>
+    @if (Model.Users.Count == 0)
+    {
+        <div class="admin-empty"><span aria-hidden="true">⌕</span><strong>Tidak ada pengguna ditemukan</strong><p>Coba kata kunci lain atau bersihkan pencarian.</p></div>
+    }
+    else
+    {
+        <div class="table-scroll admin-table-scroll"><table class="admin-users-table"><thead><tr><th>Nama pengguna</th><th>Nomor HP</th><th>Role</th><th>Status</th><th>Perbarui akses</th></tr></thead><tbody>
+        @for (var i = 0; i < Model.Users.Count; i++)
+        {
+            var user = Model.Users[i];
+            var source = Model.Page.Items.Single(x => x.UserId == user.UserId);
+            var roleName = user.RoleCode switch { "ADMIN" => "Admin Sistem", "DEALER" => "Dealer", "SALES_ADMIN" => "Admin Penjualan", _ => "Petugas Gudang" };
+            <tr>
+                <td data-label="Nama pengguna"><div class="user-cell"><span class="user-avatar" aria-hidden="true">@user.DisplayName.Trim()[0]</span><span><strong>@user.DisplayName</strong><small>ID @user.UserId</small></span></div></td>
+                <td data-label="Nomor HP"><span class="masked-phone">@source.MaskedPhone</span></td>
+                <td data-label="Role"><span class="role-badge role-@user.RoleCode.ToLowerInvariant()">@roleName</span></td>
+                <td data-label="Status"><span class="account-status @(user.IsActive ? "status-active" : "status-inactive")"><i aria-hidden="true"></i>@(user.IsActive ? "Aktif" : "Nonaktif")</span></td>
+            <td data-label="Perbarui akses">
+                @if (user.UserId == Model.CurrentUserId)
+                { <span class="fixed-role">Akun Anda <small>perubahan mandiri dinonaktifkan</small></span> }
+                else if (user.RoleCode == "DEALER")
+                { <span class="fixed-role">Dealer <small>akun dikelola DBA</small></span> }
+                else
+                {
+                    <form asp-action="UpdateUser" asp-route-id="@user.UserId" method="post" class="admin-user-edit-form">
+                        <input type="hidden" name="UserId" value="@user.UserId" /><input type="hidden" name="Version" value="@user.Version" />
+                        <label class="sr-only" for="display-name-@user.UserId">Nama @user.DisplayName</label><input id="display-name-@user.UserId" name="DisplayName" value="@user.DisplayName" />
+                        @if (user.RoleCode == "DEALER" || user.RoleCode == "ADMIN")
+                        { <input type="hidden" name="RoleCode" value="@user.RoleCode" /><span class="fixed-role">@roleName <small>dikelola DBA</small></span> }
+                        else
+                        { <label class="sr-only" for="role-@user.UserId">Role @user.DisplayName</label><select id="role-@user.UserId" name="RoleCode"><option value="SALES_ADMIN" selected="@(user.RoleCode == "SALES_ADMIN")">Admin Penjualan</option><option value="WAREHOUSE" selected="@(user.RoleCode == "WAREHOUSE")">Petugas Gudang</option></select> }
+                        <label class="account-toggle"><input type="checkbox" name="IsActive" value="true" checked="@(user.IsActive ? "checked" : null)" /> <span>Aktif</span></label>
+                        <button class="button button-secondary button-compact" type="submit">Simpan</button>
+                    </form>
+                }
+            </td>
+            </tr>
+        }
+        </tbody></table></div>
+    }
+    <nav class="admin-pager" aria-label="Halaman pengguna"><span>Menampilkan @Model.Users.Count dari @Model.Page.Total pengguna</span><div>
+        @if (Model.Page.Page > 1) { <a class="button button-secondary button-compact" asp-action="Users" asp-route-q="@Model.Query" asp-route-page="@(Model.Page.Page - 1)">← Sebelumnya</a> } else { <span class="button button-secondary button-compact is-disabled" aria-disabled="true">← Sebelumnya</span> }
+        <span class="pager-position">@Model.Page.Page / @pageCount</span>
+        @if (Model.Page.Page < pageCount) { <a class="button button-secondary button-compact" asp-action="Users" asp-route-q="@Model.Query" asp-route-page="@(Model.Page.Page + 1)">Berikutnya →</a> } else { <span class="button button-secondary button-compact is-disabled" aria-disabled="true">Berikutnya →</span> }
+    </div></nav>
+</section>

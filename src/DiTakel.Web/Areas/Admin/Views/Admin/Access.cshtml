@@ -1,0 +1,54 @@
+@model DiTakel.Web.Areas.Admin.Models.AdminAccessPageModel
+@{
+    ViewData["Title"] = "Matriks Akses";
+    var labels = new Dictionary<string, string>(StringComparer.Ordinal) { ["dashboard"] = "Dashboard", ["dealer"] = "Dealer", ["sales"] = "Admin Penjualan", ["warehouse"] = "Gudang", ["admin"] = "Administrasi" };
+    var permissionCount = Model.Roles.FirstOrDefault()?.AllPermissions.Count ?? 0;
+    var editableRoles = Model.Roles.Count(x => x.IsEditable);
+}
+<header class="admin-hero access-hero">
+    <div class="admin-hero-mark access-mark" aria-hidden="true">◇</div>
+    <div class="admin-hero-copy"><p class="eyebrow">Pusat administrasi</p><h1>Matriks hak akses</h1><p>Atur permission berdasarkan tugas masing-masing role. Perubahan berlaku pada request berikutnya.</p></div>
+    <div class="admin-hero-stat"><strong>@editableRoles</strong><span>role dapat diatur</span></div>
+</header>
+<nav class="admin-tabs" aria-label="Menu administrasi">
+    <a href="/admin/users"><span aria-hidden="true">♙</span> Pengguna</a>
+    <a class="is-active" href="/admin/access" aria-current="page"><span aria-hidden="true">◇</span> Hak akses</a>
+</nav>
+@if (Model.Message is not null) { <p class="notice admin-notice" role="status"><span aria-hidden="true">✓</span> @Model.Message</p> }
+<section class="admin-summary access-summary" aria-label="Ringkasan matriks akses">
+    <div class="admin-summary-item"><span class="summary-mark mark-purple" aria-hidden="true">◇</span><div><strong>@Model.Roles.Count</strong><span>Role sistem</span></div></div>
+    <div class="admin-summary-item"><span class="summary-mark mark-teal" aria-hidden="true">⌑</span><div><strong>@permissionCount</strong><span>Permission tersedia</span></div></div>
+    <div class="admin-summary-item"><span class="summary-mark mark-gold" aria-hidden="true">▣</span><div><strong>@(Model.Roles.FirstOrDefault(x => !x.IsEditable)?.DisplayName ?? "Admin Sistem")</strong><span>Role terlindungi</span></div></div>
+</section>
+<div class="access-intro"><span class="access-intro-icon" aria-hidden="true">i</span><p><strong>Prinsip least privilege.</strong> Berikan hanya izin yang diperlukan oleh pekerjaan role. Hak akses Admin Sistem dikunci untuk menjaga agar administrator tidak terkunci dari sistem.</p></div>
+<div class="admin-role-grid">
+@foreach (var role in Model.Roles)
+{
+    var groupedPermissions = role.AllPermissions.GroupBy(x => x.ModuleCode).OrderBy(x => x.Key).ToList();
+    <section class="admin-panel admin-role-card">
+        <header class="role-card-heading"><div><p class="eyebrow">Role akses</p><h2>@role.DisplayName</h2><code>@role.RoleCode</code></div><span class="role-badge @(role.IsEditable ? "role-editable" : "role-admin-protected")">@(role.IsEditable ? "Dapat diatur" : "Dilindungi")</span></header>
+        @if (!role.IsEditable) { <p class="protected-note"><span aria-hidden="true">◈</span> Izin role ini tidak dapat diubah dari panel administrasi.</p> }
+        <form asp-action="UpdateAccess" asp-route-roleCode="@role.RoleCode" method="post" class="access-role-form">
+            <input type="hidden" name="Version" value="@role.Version" />
+            <div class="access-groups">
+            @foreach (var group in groupedPermissions)
+            {
+                <fieldset class="permission-group">
+                    <legend><span>@(labels.TryGetValue(group.Key, out var label) ? label : group.Key)</span><small>@group.Count() izin</small></legend>
+                    @foreach (var permission in group)
+                    {
+                        var granted = role.GrantedPermissionCodes.Contains(permission.PermissionCode, StringComparer.Ordinal);
+                        <label class="permission-row @(granted ? "is-granted" : "")">
+                            <input type="checkbox" name="PermissionCodes" value="@permission.PermissionCode" checked="@(granted ? "checked" : null)" disabled="@(!role.IsEditable ? "disabled" : null)" />
+                            <span class="permission-copy"><strong>@permission.DisplayName</strong><small>@permission.PermissionCode</small></span>
+                            <span class="permission-state">@(granted ? "Aktif" : "Tidak aktif")</span>
+                        </label>
+                    }
+                </fieldset>
+            }
+            </div>
+            @if (role.IsEditable) { <footer class="role-card-footer"><span>Periksa kembali izin sebelum menyimpan.</span><button class="button admin-submit" type="submit"><span aria-hidden="true">✓</span> Simpan perubahan</button></footer> }
+        </form>
+    </section>
+}
+</div>

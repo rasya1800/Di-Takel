@@ -18,6 +18,7 @@ public static class DemoAccounts
         new("Sales Demo B", "Admin Penjualan", "+12025550104"),
         new("Gudang Demo A", "Petugas Gudang", "+12025550105"),
         new("Gudang Demo B", "Petugas Gudang", "+12025550106"),
+        new("Admin Demo", "Admin Sistem", "+12025550107"),
     ];
 
     public static bool Visible(bool isDevelopment, bool simulationEnabled) => isDevelopment && simulationEnabled;

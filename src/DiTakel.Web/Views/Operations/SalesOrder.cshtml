@@ -1,0 +1,8 @@
+@model DiTakel.Contracts.V1.Common.OrderDetail
+@{ ViewData["Title"] = Model.OrderNo; }
+<partial name="OrderDetail" model="Model" />
+@if (TempData["Message"] is string message) { <p role="status" class="notice">@message</p> }
+<p>Dealer: @Model.DealerName (@Model.DealerCode)</p><p>Alamat: @Model.ShippingAddress</p>
+@if (Model.Status == "SUBMITTED") { <form asp-action="Process" asp-route-id="@Model.OrderId" method="post"><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="button" type="submit">Mulai Proses</button></form> }
+@if (Model.Status == "PROCESSING") { <form asp-action="Handoff" asp-route-id="@Model.OrderId" method="post"><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><button class="button" type="submit">Serahkan ke Gudang</button></form> }
+@if (Model.Status is "SUBMITTED" or "PROCESSING") { <form asp-action="Reject" asp-route-id="@Model.OrderId" method="post"><input type="hidden" name="rowVersion" value="@Model.RowVersion" /><label for="reason">Alasan penolakan (5–300 karakter)</label><textarea id="reason" name="reason" minlength="5" maxlength="300" required></textarea><button class="button button-secondary" type="submit">Tolak Pesanan</button></form> }
