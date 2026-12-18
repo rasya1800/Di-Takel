@@ -1,35 +1,66 @@
+@* PLACEHOLDER styling by Farrel to match the team prototype (Prototipe DealerTrack.html). T03 login belongs to Dicky, who can delete or replace this freely. Look only: no auth/OTP logic changed. To remove: revert the commit "PLACEHOLDER login styling". *@
 @model LoginViewModel
-@{ ViewData["Title"] = "Masuk"; }
-<section class="auth-panel" aria-labelledby="page-title">
-    <p class="eyebrow">Foundation F0</p>
-    <h1 id="page-title">Masuk ke DiTakel</h1>
-    <p class="muted">Autentikasi OTP simulasi hanya untuk latihan lokal.</p>
-    @if (!string.IsNullOrWhiteSpace(Model.Message)) { <p class="notice" role="status">@Model.Message</p> }
-    @if (!string.IsNullOrWhiteSpace(Model.SimulationOtp))
-    {
-        <div class="otp-display" aria-label="Kode simulasi untuk browser ini">
-            <span>Kode simulasi (sekali tampil)</span>
-            <strong>@Model.SimulationOtp</strong>
-            <span>Jangan bagikan kode ini.</span>
+@inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
+@inject Microsoft.Extensions.Configuration.IConfiguration Config
+@using Microsoft.Extensions.Hosting
+@{ ViewData["Title"] = "Masuk"; Layout = "_AuthLayout"; }
+@if (!string.IsNullOrWhiteSpace(Model.SimulationOtp))
+{
+    <form asp-controller="Auth" asp-action="Verify" method="post" class="lcard" aria-labelledby="page-title">
+        <h2 id="page-title">Masukkan OTP</h2>
+        <p class="mute intro">Berlaku 2 menit, sekali pakai, maksimal 5 kali salah.</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Message)) { <p class="note" role="status">@Model.Message</p> }
+        <p class="small mute">Simulasi OTP (hanya tampil sekali di browser ini, bukan SMS):</p>
+        <div class="otpbig" aria-label="Kode simulasi">@Model.SimulationOtp</div>
+        <input type="hidden" asp-for="ChallengeId" />
+        <div class="field">
+            <label asp-for="Code">Kode OTP 6 digit</label>
+            <input asp-for="Code" class="otpin" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required />
         </div>
-        <form asp-controller="Auth" asp-action="Verify" method="post" class="stack">
-            <input type="hidden" asp-for="ChallengeId" />
-            <label asp-for="Code">Kode OTP</label>
-            <input asp-for="Code" inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" pattern="[0-9]{6}" required />
-            <button class="button" type="submit">Verifikasi</button>
-        </form>
-        <form asp-controller="Auth" asp-action="RequestOtp" method="post" class="resend-form">
-            <input type="hidden" asp-for="Phone" />
-            <button class="text-button" type="submit">Minta kode baru</button>
-        </form>
-    }
-    else if (ViewData["SimulationEnabled"] is true)
-    {
-        <form asp-controller="Auth" asp-action="RequestOtp" method="post" class="stack">
-            <label asp-for="Phone">Nomor telepon</label>
+        <button class="btn full" type="submit">Masuk</button>
+    </form>
+    <form asp-controller="Auth" asp-action="RequestOtp" method="post" class="lcard">
+        <input type="hidden" asp-for="Phone" />
+        <div class="bar links">
+            <button class="btn sec sm" type="submit">Minta ulang OTP</button>
+            <a class="btn sec sm" asp-controller="Auth" asp-action="Login">Ganti nomor</a>
+        </div>
+    </form>
+}
+else if (ViewData["SimulationEnabled"] is true)
+{
+    <form asp-controller="Auth" asp-action="RequestOtp" method="post" class="lcard" aria-labelledby="page-title" novalidate>
+        <h2 id="page-title">Masuk</h2>
+        <p class="mute intro">Masukkan nomor HP terdaftar. Kode OTP akan muncul di layar ini (Simulasi OTP), bukan lewat SMS.</p>
+        @if (!string.IsNullOrWhiteSpace(Model.Message)) { <p class="note e" role="alert">@Model.Message</p> }
+        <div class="field">
+            <label asp-for="Phone">Nomor HP</label>
             <input asp-for="Phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+6281234567890" required maxlength="16" />
-            <button class="button" type="submit">Kirim kode simulasi</button>
-        </form>
-    }
-    <p class="fine-print">OTP latihan bukan bukti kepemilikan nomor telepon dan tidak mengirim SMS.</p>
-</section>
+        </div>
+        <button class="btn full" type="submit">Kirim OTP</button>
+    </form>
+}
+else
+{
+    <div class="lcard">
+        <h2 id="page-title">Masuk</h2>
+        @if (!string.IsNullOrWhiteSpace(Model.Message)) { <p class="note" role="status">@Model.Message</p> }
+    </div>
+}
+@if (DemoAccounts.Visible(Env.IsDevelopment(), Config.GetValue<bool>("Simulation:Enabled")))
+{
+    @* PLACEHOLDER (Dicky, T03): demo-account shortcuts like the prototype. Each button requests an OTP for that phone. *@
+    <div class="lcard">
+        <p class="small mute demo-title">Akun demo (klik untuk meminta OTP):</p>
+        <div class="demo">
+            @foreach (var d in DemoAccounts.All)
+            {
+                <form asp-controller="Auth" asp-action="RequestOtp" method="post">
+                    <input type="hidden" name="Phone" value="@d.Phone" />
+                    <button type="submit">@d.Name<small>@d.Role · @d.Phone</small></button>
+                </form>
+            }
+        </div>
+    </div>
+}
+<p class="small mute lcard">OTP latihan bukan bukti kepemilikan nomor telepon dan tidak mengirim SMS.</p>

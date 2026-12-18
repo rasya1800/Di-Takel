@@ -1,0 +1,109 @@
+/* Warehouse area (T08). Copied from the team prototype "Prototipe DealerTrack.html" (base, top bar, layout,
+   cards, KPI, table, chip, button, toast). Used only by Areas/Warehouse/_WarehouseLayout, which does not load site.css.
+   Differences from the prototype, all forced by docs/04 + CSP (style-src 'self'):
+   - prototype inline style="" attributes are turned into classes at the end of this file;
+   - Inter / Space Grotesk load from wwwroot/fonts if present (never from Google); otherwise system-ui. */
+@font-face{font-family:Inter;font-style:normal;font-weight:400 600;font-display:swap;src:local("Inter"),url(/fonts/InterVariable.woff2) format("woff2")}
+@font-face{font-family:"Space Grotesk";font-style:normal;font-weight:500 600;font-display:swap;src:local("Space Grotesk"),url(/fonts/SpaceGrotesk-Variable.woff2) format("woff2")}
+
+:root{color-scheme:light dark;--bg:light-dark(#dff1f7,#06222e);--ink:light-dark(#06222e,#e4f4f9);--card:light-dark(#ffffff,#0b3142);--line:light-dark(#b9d9e5,#1b4c60);--mute:light-dark(#3b5c69,#9fc4d2);--soft:light-dark(#eef8fb,#0f3a4d);--acc:#ff2e7e;--side:light-dark(#06222e,#041821);--bad:#d64545;--ok:#1f9d68}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100%}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px max(16px,3vw);background:var(--side);color:#e4f4f9}
+.brand{display:flex;align-items:center;gap:10px;font-family:"Space Grotesk",sans-serif;font-size:21px;font-weight:600;color:#e4f4f9;text-decoration:none}
+.brand svg{flex:none}
+.sim{background:var(--acc);color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.top .sp{flex:1}
+.tb{background:transparent;border:1px solid #2c5f74;color:#e4f4f9;border-radius:8px;min-height:40px;padding:6px 10px;font-size:14px;white-space:nowrap}
+@media(max-width:700px){.sim{font-size:12px}.who{display:none}.top{gap:8px}}
+.tb:hover{border-color:#e4f4f9}
+.who{font-size:14px;line-height:1.25;text-align:right}
+.who b{display:block}
+.who span{color:#9fc4d2}
+.top form{margin:0}
+
+/* layout */
+.wrap{flex:1;display:grid;grid-template-columns:230px minmax(0,1fr)}
+.side{background:var(--side);color:#cfe6ee;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .role{font-size:13px;color:#9fc4d2;padding:0 10px 10px}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:11px 12px;color:#cfe6ee;font-size:15px;text-decoration:none}
+.nav:hover{background:#0f3a4d}
+.nav[aria-current=page]{background:var(--acc);color:#fff;font-weight:600}
+.main{padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:20px}
+.head{display:flex;flex-wrap:wrap;align-items:end;gap:12px;justify-content:space-between}
+.head h1{font-size:clamp(28px,4vw,40px)}
+.head p{margin:4px 0 0;color:var(--mute)}
+@media(max-width:760px){.wrap{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;padding:8px 12px}.side .role{display:none}.nav{width:auto;white-space:nowrap}}
+
+/* components */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;color:var(--ink);text-decoration:none}
+.kpi:hover{border-color:var(--ink)}
+.kpi b{display:block;font-family:"Space Grotesk",sans-serif;font-size:36px;line-height:1.1}
+.kpi span{font-size:14px;color:var(--mute)}
+.kpi.hot{background:var(--acc);border-color:var(--acc);color:#fff}
+.kpi.hot span{color:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:500;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr.row{cursor:pointer}
+tbody tr.row:hover{background:var(--soft)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--soft);white-space:nowrap}
+.chip i{width:8px;height:8px;border-radius:50%;flex:none}
+.num{text-align:right;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;min-height:44px;padding:10px 16px;background:var(--acc);color:#fff;font-weight:600;text-decoration:none}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:var(--bad)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+label{display:block;font-size:14px;font-weight:500;margin-bottom:4px}
+.field{margin-bottom:12px}
+.field input,.field select{width:100%}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.err{color:var(--bad);font-size:14px;margin:6px 0 0;font-weight:500}
+.toast{background:var(--side);color:#fff;border-radius:12px;padding:12px 16px;font-size:15px;box-shadow:0 8px 24px #06222e55;border-left:6px solid var(--ok);margin:0}
+.toast.e{border-left-color:var(--bad)}
+.toast small{display:block;color:#9fc4d2;font-size:13px}
+
+/* prototype inline styles turned into classes (CSP) */
+.status-dot-submitted{background:#ff2e7e}.status-dot-ready{background:#2f80ed}.status-dot-packing{background:#f2994a}
+.status-dot-shipped{background:#8e6bd8}.status-dot-delivered{background:#1f9d68}.status-dot-rejected{background:#d64545}.status-dot-other{background:#7a8a91}
+.card.list{padding:6px 10px}
+.card.items{padding:8px 12px}
+.card p.tight{margin:4px 0 0}
+.card p.tight-b{margin:4px 0 10px}
+.card h2.card-title{font-size:22px;margin-bottom:12px}
+.detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px;align-items:start}
+.detail-col{display:flex;flex-direction:column;gap:16px}
+.timeline{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0}
+.timeline li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px}
+.timeline .rail{display:flex;flex-direction:column;align-items:center}
+.timeline .dot{width:14px;height:14px;border-radius:50%;margin-top:5px;flex:none}
+.timeline .line{flex:1;width:2px;background:var(--line)}
+.timeline .entry{padding-bottom:16px}
+.foot-note{margin-top:auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pager .mute{margin-right:auto}
+.rowlink{color:inherit;text-decoration:none;white-space:nowrap}.rowlink:hover{text-decoration:underline}
+/* prototype modal, opened without JavaScript via :target (#pack, #ship, #deliver) or .open after a server error */
+.modalbg{position:fixed;inset:0;background:#06222e99;z-index:30;display:none;place-items:center;padding:16px}
+.modalbg:target,.modalbg.open{display:grid}
+.modal{background:var(--card);border-radius:16px;padding:22px;width:min(520px,100%);max-height:90vh;overflow-y:auto}
+.modal h3{font-size:22px;margin-bottom:12px}
+.modal .actions{justify-content:flex-end}

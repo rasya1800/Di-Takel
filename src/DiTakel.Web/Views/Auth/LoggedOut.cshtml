@@ -1,8 +1,9 @@
+@* PLACEHOLDER styling by Farrel to match the team prototype (Prototipe DealerTrack.html). T03 login belongs to Dicky, who can delete or replace this freely. Look only: no auth/OTP logic changed. To remove: revert the commit "PLACEHOLDER login styling". *@
 @model bool
-@{ ViewData["Title"] = "Keluar"; }
-<section class="auth-panel">
-    <h1>Sesi browser dihapus</h1>
-    @if (Model) { <p role="status">Sesi API berhasil dicabut.</p> }
-    else { <p role="alert">Sesi lokal dihapus, tetapi pencabutan API belum dikonfirmasi. Sesi API tetap dibatasi masa berlakunya.</p> }
-    <a class="button" asp-controller="Auth" asp-action="Login">Kembali ke masuk</a>
-</section>
+@{ ViewData["Title"] = "Keluar"; Layout = "_AuthLayout"; }
+<div class="lcard">
+    <h2>Anda sudah keluar</h2>
+    @if (Model) { <p class="note" role="status">Sesi browser dihapus dan sesi API berhasil dicabut.</p> }
+    else { <p class="note e" role="alert">Sesi lokal dihapus, tetapi pencabutan API belum dikonfirmasi. Sesi API tetap dibatasi masa berlakunya.</p> }
+    <a class="btn full" asp-controller="Auth" asp-action="Login">Masuk lagi</a>
+</div>

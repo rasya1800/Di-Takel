@@ -1,5 +1,6 @@
 using System.Text;
 using DiTakel.Application.Modules.Identity;
+using DiTakel.Infrastructure.Modules.Fulfillment;
 using DiTakel.Infrastructure.Modules.Identity;
 using DiTakel.Infrastructure.Persistence;
 using DiTakel.Api.Security;
@@ -25,6 +26,7 @@ builder.Services.AddDbContext<DiTakelDbContext>(options => options.UseSqlServer(
 builder.Services.AddScoped<ISimulationAuth, SimulationAuthService>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentActor, CurrentActor>();
+builder.Services.AddFulfillmentModule(); // T08 warehouse + tracking projection (Farrel). Shared file: needs maintainer review.
 builder.Services.AddControllers().AddJsonOptions(options =>
     options.JsonSerializerOptions.UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)
     .ConfigureApiBehaviorOptions(options =>

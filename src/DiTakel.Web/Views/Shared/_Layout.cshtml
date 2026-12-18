@@ -5,14 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - DiTakel</title>
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <header class="topbar">
-        <a class="brand" asp-controller="Home" asp-action="Index">DiTakel</a>
+        <a class="brand" asp-area="" asp-controller="Home" asp-action="Index">DiTakel</a>
         <span class="environment">Training lokal</span>
         @if (User.Identity?.IsAuthenticated == true)
         {
-            <form asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">
+            <form asp-area="" asp-controller="Auth" asp-action="Logout" method="post" class="logout-form">
                 <button class="button button-secondary" type="submit">Keluar</button>
             </form>
         }
@@ -22,7 +23,7 @@
         {
             <aside class="sidebar" aria-label="Navigasi utama">
                 <p class="nav-heading">Menu</p>
-                <a asp-controller="Home" asp-action="Index" aria-current="page">Ringkasan</a>
+                <a asp-area="" asp-controller="Home" asp-action="Index" aria-current="page">Ringkasan</a>
                 @if (User.IsInRole("DEALER"))
                 {
                     <span class="nav-disabled" aria-disabled="true">Katalog <small>Belum tersedia</small></span>
@@ -35,8 +36,8 @@
                 }
                 @if (User.IsInRole("WAREHOUSE"))
                 {
-                    <span class="nav-disabled" aria-disabled="true">Antrean Gudang <small>Belum tersedia</small></span>
-                    <span class="nav-disabled" aria-disabled="true">Pengiriman <small>Belum tersedia</small></span>
+                    <a href="/warehouse/queue">Antrean Fulfillment</a>
+                    <a href="/warehouse/shipments">Status Pengiriman</a>
                 }
             </aside>
         }

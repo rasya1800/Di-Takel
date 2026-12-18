@@ -9,7 +9,7 @@ Operation IDs: Dashboard, WarehouseQueue, WarehouseShipments, WarehouseOrderDeta
 ## SQL Server
 sales.Orders, sales.OrderItems, sales.OrderHistory, logistics.Shipments, audit.Events. Mapping dan constraints lihat `../docs/02-DATABASE.md`. DBA approve semua perubahan schema.
 ## Security dan acceptance
-SEC-07..13,15,17,18,21,22. Resi format SIM-[A-Z0-9]{6,20}, unik, immutable; tidak ada split; status + shipment/history/audit atomik; scope gudang.
+SEC-07..13,15,17,18,21,22. Resi format [A-Z0-9]{8,20} (spec 07 BR-16), unik, immutable; kurir wajib (Kurir Simulasi A/B/C); tanggal kirim/terima diinput (tidak di masa depan; terima ≥ kirim), waktu pencatatan & pelaku tetap dicatat sistem; tidak ada split; status + shipment/history/audit atomik; scope gudang.
 Test IDs: ST-13,14,16,17,20,21,24,25,28; UAT-06,07,10. Semua NOT RUN. Tulis test positif, negatif dan evidence aktual.
 ## Handoff
 PR berisi route/DTO, halaman, policy, unit/integration tests, DB impact dan screenshot tersanitasi. Tidak menandai complete jika test belum berjalan. Review pemilik consumer/provider dan Agung untuk security-sensitive changes.

@@ -1,0 +1,19 @@
+@model (WarehouseOrderPage Page, string BasePath, string? Q, string? Status)
+@{
+    var totalPages = (int)Math.Max(1, (Model.Page.TotalCount + Model.Page.PageSize - 1) / Model.Page.PageSize);
+    string Link(int page)
+    {
+        var parts = new List<string> { "page=" + page };
+        if (!string.IsNullOrEmpty(Model.Q)) parts.Add("q=" + Uri.EscapeDataString(Model.Q));
+        if (!string.IsNullOrEmpty(Model.Status)) parts.Add("status=" + Uri.EscapeDataString(Model.Status));
+        return Model.BasePath + "?" + string.Join("&", parts);
+    }
+}
+@if (totalPages > 1)
+{
+    <nav class="pager" aria-label="Halaman">
+        <span class="small mute">Halaman @Model.Page.Page dari @totalPages · @Model.Page.TotalCount order</span>
+        @if (Model.Page.Page > 1) { <a class="btn sec sm" href="@Link(Model.Page.Page - 1)">Sebelumnya</a> }
+        @if (Model.Page.Page < totalPages) { <a class="btn sec sm" href="@Link(Model.Page.Page + 1)">Berikutnya</a> }
+    </nav>
+}

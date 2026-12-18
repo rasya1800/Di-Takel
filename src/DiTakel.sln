@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiTakel.Web", "DiTakel.Web\
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiTakel.ContractTests", "..\tests\DiTakel.ContractTests\DiTakel.ContractTests.csproj", "{BAEA0497-7FB5-4E83-8542-11C8D139E899}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DiTakel.UnitTests", "..\tests\DiTakel.UnitTests\DiTakel.UnitTests.csproj", "{F9CDB387-7D20-4700-955C-2CBE2C336DD6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -111,6 +113,18 @@ Global
 		{BAEA0497-7FB5-4E83-8542-11C8D139E899}.Release|x64.Build.0 = Release|Any CPU
 		{BAEA0497-7FB5-4E83-8542-11C8D139E899}.Release|x86.ActiveCfg = Release|Any CPU
 		{BAEA0497-7FB5-4E83-8542-11C8D139E899}.Release|x86.Build.0 = Release|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Debug|x64.Build.0 = Debug|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Debug|x86.Build.0 = Debug|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Release|x64.ActiveCfg = Release|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Release|x64.Build.0 = Release|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Release|x86.ActiveCfg = Release|Any CPU
+		{F9CDB387-7D20-4700-955C-2CBE2C336DD6}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

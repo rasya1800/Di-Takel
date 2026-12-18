@@ -1,0 +1,52 @@
+@model (WarehouseOrderPage Page, string Empty, string Kind)
+@* Columns per spec 07: queue = no, dealer, waktu konfirmasi, jumlah item, status (2.2);
+   shipments = no, dealer, kurir, resi, tanggal kirim, tanggal terima (2.4); dashboard = no, dealer, dikonfirmasi, status. *@
+@{
+    string T(DateTimeOffset? v) => v is { } x ? WarehouseDisplay.Time(x) : "—";
+}
+@if (Model.Page.Items.Count == 0)
+{
+    <div class="card empty">@Model.Empty</div>
+}
+else
+{
+    <div class="card list scroll">
+        <table class="stack">
+            <thead>
+                <tr>
+                    <th>No. order</th><th>Dealer</th>
+                    @if (Model.Kind == "shipments") { <th>Kurir</th><th>Resi</th><th>Dikirim</th><th>Diterima</th> }
+                    else if (Model.Kind == "queue") { <th>Dikonfirmasi</th><th class="num">Item</th><th>Status</th> }
+                    else { <th>Dikonfirmasi</th><th>Status</th> }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.Page.Items)
+                {
+                    <tr class="row" data-href="/warehouse/orders/@o.OrderId" tabindex="0">
+                        <td data-l="No. order"><a href="/warehouse/orders/@o.OrderId" class="rowlink"><b>@o.OrderNo</b></a></td>
+                        <td data-l="Dealer">@o.DealerName</td>
+                        @if (Model.Kind == "shipments")
+                        {
+                            <td data-l="Kurir">@(o.Courier ?? "—")</td>
+                            <td data-l="Resi">@(o.TrackingNo ?? "—")</td>
+                            <td data-l="Dikirim">@T(o.ShippedUtc)</td>
+                            <td data-l="Diterima">@T(o.DeliveredUtc)</td>
+                        }
+                        else if (Model.Kind == "queue")
+                        {
+                            <td data-l="Dikonfirmasi">@T(o.ConfirmedUtc)</td>
+                            <td data-l="Item" class="num">@o.ItemCount</td>
+                            <td data-l="Status"><partial name="_StatusBadge" model="o.Status" /></td>
+                        }
+                        else
+                        {
+                            <td data-l="Dikonfirmasi">@T(o.ConfirmedUtc)</td>
+                            <td data-l="Status"><partial name="_StatusBadge" model="o.Status" /></td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

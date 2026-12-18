@@ -1,0 +1,18 @@
+@model ShipmentsViewModel
+@{ ViewData["Title"] = "Status Pengiriman"; ViewData["Nav"] = "kirim"; }
+<div class="head"><div><h1>Status Pengiriman</h1><p>Order dikirim dan diterima</p></div></div>
+<form method="get" action="/warehouse/shipments" class="bar" role="search">
+    <label class="sr-only" for="fq">Cari resi / no. order</label>
+    <input id="fq" name="q" type="search" placeholder="Cari resi / no. order" value="@Model.Q" maxlength="100" autocomplete="off" />
+    <label class="sr-only" for="fst">Status</label>
+    <select id="fst" name="status">
+        <option value="SHIPPED" selected="@(Model.View == "SHIPPED")">Aktif (dikirim)</option>
+        <option value="DELIVERED" selected="@(Model.View == "DELIVERED")">Diterima</option>
+        <option value="ALL" selected="@(Model.View == "ALL")">Semua</option>
+    </select>
+    <button class="btn sec" type="submit">Terapkan</button>
+</form>
+@{ var table = (Model.Page, "Tidak ada order yang cocok.", "shipments"); }
+<partial name="_OrderTable" model="table" />
+@{ var pager = (Model.Page, "/warehouse/shipments", Model.Q, Model.View); }
+<partial name="_Pager" model="pager" />

@@ -1,0 +1,18 @@
+@model QueueViewModel
+@{ ViewData["Title"] = "Antrean Fulfillment"; ViewData["Nav"] = "antrean"; }
+<div class="head"><div><h1>Antrean Fulfillment</h1><p>Order siap dikemas dan sedang dikemas, urut waktu konfirmasi</p></div></div>
+<form method="get" action="/warehouse/queue" class="bar" role="search">
+    <label class="sr-only" for="fq">Cari no. order</label>
+    <input id="fq" name="q" type="search" placeholder="Cari no. order" value="@Model.Q" maxlength="100" autocomplete="off" />
+    <label class="sr-only" for="fst">Status</label>
+    <select id="fst" name="status">
+        <option value="" selected="@(Model.Status is null)">Semua status</option>
+        <option value="READY_FOR_FULFILLMENT" selected="@(Model.Status == "READY_FOR_FULFILLMENT")">Dikonfirmasi</option>
+        <option value="PACKING" selected="@(Model.Status == "PACKING")">Sedang dikemas</option>
+    </select>
+    <button class="btn sec" type="submit">Terapkan</button>
+</form>
+@{ var table = (Model.Page, "Tidak ada order yang cocok.", "queue"); }
+<partial name="_OrderTable" model="table" />
+@{ var pager = (Model.Page, "/warehouse/queue", Model.Q, Model.Status); }
+<partial name="_Pager" model="pager" />

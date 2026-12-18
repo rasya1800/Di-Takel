@@ -1,0 +1,127 @@
+@model OrderDetailViewModel
+@{
+    var o = Model.Order;
+    var inQueue = o.Status is "READY_FOR_FULFILLMENT" or "PACKING";
+    ViewData["Title"] = "Order " + o.OrderNo;
+        var shipment = o.Tracking?.Shipment;
+    var history = o.Tracking?.History ?? [];
+    var nowInput = WarehouseDisplay.ToWibInput(DateTimeOffset.UtcNow);
+}
+<div><a class="btn sec sm" href="@(inQueue ? "/warehouse/queue" : "/warehouse/shipments")">← Kembali</a></div>
+<div class="head">
+    <div><h1>@o.OrderNo</h1><p>@o.DealerName · dibuat @WarehouseDisplay.Time(o.CreatedUtc)</p></div>
+    <div class="bar">
+        <partial name="_StatusBadge" model="o.Status" />
+        @if (Model.CanPack) { <a class="btn" href="#pack">Mulai packing</a> }
+        else if (Model.CanShip) { <a class="btn" href="#ship">Kirim (input resi)</a> }
+        else if (Model.CanDeliver) { <a class="btn" href="#deliver">Tandai diterima</a> }
+    </div>
+</div>
+
+@if (Model.Message is not null) { <p class="toast" role="status">@Model.Message</p> }
+@if (Model.Error is not null) { <p class="toast e" role="alert">@Model.Error</p> }
+
+<div class="detail-grid">
+    <div class="detail-col">
+        @if (shipment is not null)
+        {
+            <div class="card"><b>Pengiriman</b><p class="tight">@(shipment.Courier ?? "Kurir tidak tercatat") · resi <b>@shipment.TrackingNo</b><br /><span class="mute small">Dikirim @WarehouseDisplay.Time(shipment.ShippedUtc)@(shipment.DeliveredUtc is { } d ? " · diterima " + WarehouseDisplay.Time(d) : "")@(shipment.RecipientName is { } r ? " oleh " + r : "")</span></p></div>
+        }
+
+        <div class="card items scroll">
+            <table>
+                <thead><tr><th>Item</th><th class="num">Qty</th></tr></thead>
+                <tbody>
+                    @foreach (var i in o.Items)
+                    {
+                        <tr><td><b>@i.ProductName</b><br /><span class="mute small">@i.ProductCode</span></td><td class="num">@i.Qty @i.Unit</td></tr>
+                    }
+                    <tr><td><b>Total</b></td><td class="num"><b>@o.TotalQty</b></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card"><b>Alamat kirim</b><p class="tight-b">@o.ShippingAddress</p><b>Catatan</b><p class="tight"><span class="mute">—</span></p></div>@* Dealer order notes: no column in sales.Orders; belongs to the dealer create-order module (Andry, T06). *@
+    </div>
+
+    <div class="card">
+        <h2 class="card-title">History status</h2>
+        <ol class="timeline">
+            @for (var n = 0; n < history.Count; n++)
+            {
+                var h = history[n];
+                <li>
+                    <div class="rail"><span class="dot @WarehouseDisplay.StatusClass(h.ToStatus)"></span>@if (n < history.Count - 1) { <span class="line"></span> }</div>
+                    <div class="entry"><b>@WarehouseDisplay.StatusLabel(h.ToStatus)</b><br /><span class="small mute">@WarehouseDisplay.Time(h.ChangedUtc)@(h.ChangedByRole is { } who ? " · " + who : "")</span>@if (!string.IsNullOrEmpty(h.Note)) { <br /><span class="small">“@h.Note”</span> }</div>
+                </li>
+            }
+        </ol>
+    </div>
+</div>
+
+@* Prototype modals (no JavaScript: opened via #anchor; the ship modal re-opens itself after a validation error). *@
+@if (Model.CanPack)
+{
+    <div class="modalbg" id="pack">
+        <form class="modal" method="post" action="/warehouse/orders/@o.OrderId/pack" asp-antiforgery="true">
+            <h3>Mulai packing @o.OrderNo</h3>
+            <p>Status berubah menjadi Sedang dikemas.</p>
+            <input type="hidden" name="RowVersion" value="@o.RowVersion" />
+            <div class="bar actions"><a class="btn sec" href="/warehouse/orders/@o.OrderId">Batal</a><button class="btn" type="submit">Mulai packing</button></div>
+        </form>
+    </div>
+}
+@if (Model.CanShip)
+{
+    var sh = Model.Ship;
+    <div class="modalbg@(sh?.FieldError is null ? "" : " open")" id="ship">
+        <form class="modal" method="post" action="/warehouse/orders/@o.OrderId/ship" asp-antiforgery="true" novalidate>
+            <h3>Kirim order @o.OrderNo</h3>
+            <input type="hidden" name="RowVersion" value="@o.RowVersion" />
+            <div class="field">
+                <label for="Courier">Kurir</label>
+                <select id="Courier" name="Courier" required>
+                    <option value="" selected="@(sh?.Courier is null)">Pilih kurir</option>
+                    @foreach (var c in DiTakel.Contracts.V1.Warehouse.WarehouseCouriers.All)
+                    {
+                        <option value="@c" selected="@(sh?.Courier == c)">@c</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label for="TrackingNo">Nomor resi (8–20 huruf kapital / angka)</label>
+                <input id="TrackingNo" name="TrackingNo" value="@sh?.TrackingNo" maxlength="24" autocomplete="off" spellcheck="false" required
+                       aria-invalid="@(sh?.FieldError is null ? "false" : "true")" aria-describedby="@(sh?.FieldError is null ? null : "merr")" />
+            </div>
+            <div class="field">
+                <label for="ShippedAt">Tanggal kirim</label>
+                <input id="ShippedAt" name="ShippedAt" type="datetime-local" value="@(sh?.ShippedAt ?? nowInput)" max="@nowInput" required />
+            </div>
+            <p class="err" id="merr">@sh?.FieldError</p>
+            <div class="bar actions"><a class="btn sec" href="/warehouse/orders/@o.OrderId">Batal</a><button class="btn" type="submit">Kirim</button></div>
+        </form>
+    </div>
+}
+@if (Model.CanDeliver)
+{
+    var dv = Model.Deliver;
+    <div class="modalbg@(dv?.FieldError is null ? "" : " open")" id="deliver">
+        <form class="modal" method="post" action="/warehouse/orders/@o.OrderId/deliver" asp-antiforgery="true" novalidate>
+            <h3>Tandai diterima @o.OrderNo</h3>
+            <input type="hidden" name="RowVersion" value="@o.RowVersion" />
+            <div class="field">
+                <label for="RecipientName">Nama penerima (opsional, fiktif)</label>
+                <input id="RecipientName" name="RecipientName" value="@dv?.RecipientName" maxlength="100" autocomplete="off"
+                       aria-invalid="@(dv?.FieldError is null ? "false" : "true")" aria-describedby="@(dv?.FieldError is null ? null : "derr")" />
+            </div>
+            <div class="field">
+                <label for="DeliveredAt">Tanggal terima</label>
+                <input id="DeliveredAt" name="DeliveredAt" type="datetime-local" value="@(dv?.DeliveredAt ?? nowInput)" max="@nowInput"
+                       min="@(shipment is null ? null : WarehouseDisplay.ToWibInput(shipment.ShippedUtc))" required />
+            </div>
+            <p class="err" id="derr">@dv?.FieldError</p>
+            <p class="small mute">Status Diterima bersifat final.</p>
+            <div class="bar actions"><a class="btn sec" href="/warehouse/orders/@o.OrderId">Batal</a><button class="btn" type="submit">Tandai diterima</button></div>
+        </form>
+    </div>
+}

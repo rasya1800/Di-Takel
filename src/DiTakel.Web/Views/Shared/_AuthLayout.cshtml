@@ -1,0 +1,35 @@
+@* PLACEHOLDER styling by Farrel to match the team prototype (Prototipe DealerTrack.html). T03 login belongs to Dicky, who can delete or replace this freely. Look only: no auth/OTP logic changed. To remove: revert the commit "PLACEHOLDER login styling". *@
+@{
+    // Login/logout layout reproducing the team prototype's login screen (Prototipe DealerTrack.html).
+    // Look only: forms, fields, antiforgery and OTP behaviour are unchanged. Owner: Dicky (T03), layout: Andry (T05a). Needs review.
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Ditekel Mesi</title>
+    <link rel="stylesheet" href="~/css/warehouse.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/auth.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="top">
+        <span class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="9" width="15" height="12" rx="2" fill="#ff2e7e" /><path d="M17 12h6l4 5v4h-10z" fill="#e4f4f9" /><circle cx="8" cy="23" r="3" fill="#e4f4f9" /><circle cx="22" cy="23" r="3" fill="#e4f4f9" /></svg>Ditekel Mesi</span>
+        <span class="sim">MODE SIMULASI – LINGKUNGAN LATIHAN</span>
+    </header>
+    <div class="login">
+        <section class="hero">
+            <h1>Pesan, proses, kirim — semua tercatat</h1>
+            <p>Aplikasi pemesanan dealer dan pelacakan pengiriman Kelompok 2. Semua data fiktif, hanya untuk latihan lokal.</p>
+            <svg class="hero-art" viewBox="0 0 520 220" role="img" aria-label="Alur order dari dealer, admin, gudang, sampai diterima"><defs><linearGradient id="road" x1="0" x2="1"><stop offset="0" stop-color="#0f3a4d"/><stop offset="1" stop-color="#164a5e"/></linearGradient></defs><rect x="0" y="150" width="520" height="40" rx="20" fill="url(#road)"/><path d="M30 170H490" stroke="#3d6e82" stroke-width="3" stroke-dasharray="14 12"/>
+<g><rect x="22" y="70" width="86" height="66" rx="10" fill="#e4f4f9"/><rect x="22" y="70" width="86" height="18" rx="9" fill="#ff2e7e"/><rect x="36" y="98" width="24" height="38" fill="#9fc4d2"/><rect x="70" y="98" width="26" height="18" fill="#9fc4d2"/><text x="65" y="210" text-anchor="middle" fill="#bfdbe6" font-size="14" font-family="Inter">Dealer</text></g>
+<g><rect x="160" y="88" width="60" height="48" rx="6" fill="#e4f4f9"/><path d="M168 104h44M168 116h30M168 128h38" stroke="#06222e" stroke-width="4" stroke-linecap="round"/><circle cx="218" cy="90" r="14" fill="#1f9d68"/><path d="M211 90l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><text x="190" y="210" text-anchor="middle" fill="#bfdbe6" font-size="14" font-family="Inter">Admin</text></g>
+<g><path d="M268 136V84l40-22 40 22v52z" fill="#e4f4f9"/><rect x="290" y="104" width="36" height="32" fill="#0f3a4d"/><rect x="296" y="112" width="11" height="11" fill="#ff2e7e"/><rect x="309" y="112" width="11" height="11" fill="#f2994a"/><rect x="302" y="124" width="12" height="12" fill="#ff2e7e"/><text x="308" y="210" text-anchor="middle" fill="#bfdbe6" font-size="14" font-family="Inter">Gudang</text></g>
+<g><rect x="380" y="104" width="70" height="44" rx="6" fill="#ff2e7e"/><path d="M450 116h26l18 18v14h-44z" fill="#e4f4f9"/><rect x="456" y="120" width="18" height="12" fill="#0f3a4d"/><circle cx="400" cy="152" r="12" fill="#06222e" stroke="#e4f4f9" stroke-width="4"/><circle cx="472" cy="152" r="12" fill="#06222e" stroke="#e4f4f9" stroke-width="4"/><text x="440" y="210" text-anchor="middle" fill="#bfdbe6" font-size="14" font-family="Inter">Dikirim → Diterima</text></g></svg>
+        </section>
+        <section class="lpane">
+            @RenderBody()
+        </section>
+    </div>
+</body>
+</html>

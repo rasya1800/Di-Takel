@@ -2507,7 +2507,7 @@
     "/warehouse/queue": {
       "get": {
         "operationId": "WarehouseQueue",
-        "description": "READY_FOR_FULFILLMENT/PACKING only.",
+        "description": "READY_FOR_FULFILLMENT/PACKING only. Sorted by the time the order entered READY_FOR_FULFILLMENT, oldest first (T08 / spec 07 FR-11.1).",
         "tags": [
           "warehouse"
         ],
@@ -2524,7 +2524,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderPage"
+                  "$ref": "#/components/schemas/WarehouseOrderPage"
                 }
               }
             }
@@ -2660,6 +2660,19 @@
               "maximum": 100,
               "default": 20
             }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "READY_FOR_FULFILLMENT",
+                "PACKING"
+              ]
+            },
+            "description": "T08 / spec 07 2.1 card filter."
           }
         ]
       }
@@ -2667,7 +2680,7 @@
     "/warehouse/shipments": {
       "get": {
         "operationId": "WarehouseShipments",
-        "description": "SHIPPED/DELIVERED only.",
+        "description": "SHIPPED/DELIVERED only. q matches order number or tracking number (T08 / spec 07 FR-13.1).",
         "tags": [
           "warehouse"
         ],
@@ -2684,7 +2697,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderPage"
+                  "$ref": "#/components/schemas/WarehouseOrderPage"
                 }
               }
             }
@@ -3475,7 +3488,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Command"
+                "$ref": "#/components/schemas/Deliver"
               }
             }
           }
@@ -3940,7 +3953,7 @@
         "properties": {
           "trackingNo": {
             "type": "string",
-            "pattern": "^SIM-[A-Z0-9]{6,20}$"
+            "pattern": "^[A-Z0-9]{8,20}$"
           },
           "shippedUtc": {
             "type": "string",
@@ -3950,6 +3963,23 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "courier": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "Kurir Simulasi A",
+              "Kurir Simulasi B",
+              "Kurir Simulasi C",
+              null
+            ],
+            "description": "T08 / spec 07. Null for rows created before SQL 007."
+          },
+          "recipientName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100,
+            "description": "T08 / spec 07 FR-13.2: optional fictional recipient name."
           }
         },
         "required": [
@@ -4149,7 +4179,22 @@
           },
           "trackingNo": {
             "type": "string",
-            "pattern": "^SIM-[A-Z0-9]{6,20}$"
+            "pattern": "^[A-Z0-9]{8,20}$"
+          },
+          "courier": {
+            "type": "string",
+            "enum": [
+              "Kurir Simulasi A",
+              "Kurir Simulasi B",
+              "Kurir Simulasi C"
+            ],
+            "description": "T08 / spec 07 BR-16: required by the API (optional in the C# record only for compatibility). Pending team review."
+          },
+          "shippedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "T08 / spec 07 2.3: typed ship time, not in the future; null = now."
           }
         },
         "required": [
@@ -4205,6 +4250,11 @@
               "$ref": "#/components/schemas/OrderSummary"
             },
             "maxItems": 10
+          },
+          "deliveredToday": {
+            "type": "integer",
+            "nullable": true,
+            "description": "WAREHOUSE only: orders received today (WIB calendar day). T08 / spec 07 2.1."
           }
         },
         "required": [
@@ -4283,6 +4333,147 @@
           "totalCount"
         ],
         "additionalProperties": false
+      },
+      "Deliver": {
+        "type": "object",
+        "description": "Body of WarehouseDeliver (T08 / spec 07 FR-13.2). A body with only rowVersion is still valid. Delivered time stays server-set.",
+        "properties": {
+          "rowVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{11}=$",
+            "description": "Base64 exactly 8 decoded bytes; validate on server."
+          },
+          "recipientName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "deliveredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "T08 / spec 07 2.4: typed received time, >= ship time and not in the future; null = now (MSG-61)."
+          }
+        },
+        "required": [
+          "rowVersion"
+        ],
+        "additionalProperties": false
+      },
+      "WarehouseOrderRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "T08 / spec 07 2.2 + 2.4 list columns; superset of OrderSummary.",
+        "properties": {
+          "orderId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "orderNo": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SUBMITTED",
+              "PROCESSING",
+              "READY_FOR_FULFILLMENT",
+              "PACKING",
+              "SHIPPED",
+              "DELIVERED",
+              "REJECTED"
+            ]
+          },
+          "totalQty": {
+            "type": "integer"
+          },
+          "createdUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "rowVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/]{11}=$",
+            "description": "Base64 exactly 8 decoded bytes; validate on server."
+          },
+          "dealerName": {
+            "type": "string"
+          },
+          "confirmedUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "itemCount": {
+            "type": "integer"
+          },
+          "courier": {
+            "type": "string",
+            "nullable": true
+          },
+          "trackingNo": {
+            "type": "string",
+            "nullable": true
+          },
+          "shippedUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "deliveredUtc": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNo",
+          "status",
+          "totalQty",
+          "createdUtc",
+          "updatedUtc",
+          "rowVersion",
+          "dealerName",
+          "confirmedUtc",
+          "itemCount",
+          "courier",
+          "trackingNo",
+          "shippedUtc",
+          "deliveredUtc"
+        ]
+      },
+      "WarehouseOrderPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarehouseOrderRow"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "pageSize": {
+            "type": "integer"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ]
       }
     }
   }

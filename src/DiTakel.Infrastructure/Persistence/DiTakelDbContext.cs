@@ -112,6 +112,8 @@ public sealed class DiTakelDbContext(DbContextOptions<DiTakelDbContext> options)
             e.ToTable("Shipments", "logistics"); e.HasKey(x => x.ShipmentId).HasName("PK_logistics_Shipments");
             e.Property(x => x.ShipmentId).ValueGeneratedOnAdd(); e.Property(x => x.TrackingNo).HasMaxLength(24).IsUnicode(false);
             e.Property(x => x.ShippedUtc).HasColumnType("datetime2(3)"); e.Property(x => x.DeliveredUtc).HasColumnType("datetime2(3)");
+            e.Property(x => x.Courier).HasMaxLength(40).IsUnicode(false); e.Property(x => x.RecipientName).HasMaxLength(100); // SQL 007 (T08)
+            e.Property(x => x.ShipmentRecordedUtc).HasColumnType("datetime2(3)"); e.Property(x => x.DeliveryRecordedUtc).HasColumnType("datetime2(3)"); // SQL 008 (T08)
             e.HasIndex(x => x.OrderId).IsUnique().HasDatabaseName("UX_logistics_Shipments_OrderId");
             e.HasIndex(x => x.TrackingNo).IsUnique().HasDatabaseName("UX_logistics_Shipments_TrackingNo");
             e.HasOne<SalesOrder>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.NoAction);

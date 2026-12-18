@@ -1,0 +1,44 @@
+@using DiTakel.Contracts.V1.Auth
+@{
+    // Warehouse-only layout reproducing the team prototype (Prototipe DealerTrack.html): dark top bar + dark sidebar.
+    // Kept separate from the shared Views/Shared/_Layout.cshtml (Andry, T05a). Needs Andry's review.
+    var actor = Context.Items["DiTakel.Actor"] as Actor;
+    var nav = ViewData["Nav"] as string;
+    string? Current(string key) => nav == key ? "page" : null;
+}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Ditekel Mesi</title>
+    <link rel="stylesheet" href="~/css/warehouse.css" asp-append-version="true" />
+    <script src="~/js/warehouse.js" asp-append-version="true" defer></script>
+</head>
+<body>
+    <header class="top">
+        <a class="brand" href="/warehouse/dashboard"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="2" y="9" width="15" height="12" rx="2" fill="#ff2e7e" /><path d="M17 12h6l4 5v4h-10z" fill="#e4f4f9" /><circle cx="8" cy="23" r="3" fill="#e4f4f9" /><circle cx="22" cy="23" r="3" fill="#e4f4f9" /></svg>Ditekel Mesi</a>
+        <span class="sim">MODE SIMULASI – LINGKUNGAN LATIHAN</span>
+        <span class="sp"></span>
+        @if (actor is not null)
+        {
+            <div class="who"><b>@actor.DisplayName</b><span>Petugas Gudang</span></div>
+            <form method="post" action="/auth/logout" asp-antiforgery="true">
+                <button class="tb" type="submit">Keluar</button>
+            </form>
+        }
+    </header>
+    <div class="wrap">
+        <nav class="side" aria-label="Menu">
+            <div class="role">Petugas Gudang</div>
+            <a class="nav" href="/warehouse/dashboard" aria-current="@Current("dash")">Dashboard</a>
+            <a class="nav" href="/warehouse/queue" aria-current="@Current("antrean")">Antrean Fulfillment</a>
+            <a class="nav" href="/warehouse/shipments" aria-current="@Current("kirim")">Status Pengiriman</a>
+        </nav>
+        <main class="main" id="main-content" tabindex="-1">
+            @RenderBody()
+            <p class="small mute foot-note">Data fiktif untuk latihan Secure SDLC Kelompok 2.</p>
+        </main>
+    </div>
+</body>
+</html>
