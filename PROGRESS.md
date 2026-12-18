@@ -203,3 +203,8 @@ Atas arahan Farrel, dokumen 07 menjadi acuan modul gudang bila berbeda dari repo
 - Verifikasi lokal tercatat: SQL 007–010 diterapkan ke `DiTakel_Training`; 006 tidak dijalankan ulang karena hash ledger berbeda dan grant terkait sudah ada. Host/path backup lokal disamarkan pada catatan publik.
 - Docker Compose/init database belum tersedia di repo; tidak ada proses database yang otomatis dibuat atau dijalankan oleh aplikasi.
 - `dotnet build src/DiTakel.sln -c Release --no-restore` exit 0; `dotnet test src/DiTakel.sln -c Release --no-build --no-restore` exit 0 (140 tests passed); `git diff --check` exit 0.
+
+## Publikasi branch foundation/core (2026-12-18 09:55 UTC)
+
+- Commit a9522a dipush ke origin/foundation/core. Base integration di remote bernama dev (bukan develop); PR harus menargetkan dev.
+- Belum merge: dokumen Git repo mewajibkan satu review independen dan shared API/Contracts/SQL membutuhkan review maintainer. GitHub CLI tidak tersedia dan browser GitHub pada sesi ini tidak login; tautan pembuatan PR disediakan pada laporan.
